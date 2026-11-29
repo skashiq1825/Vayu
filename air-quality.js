@@ -1,7 +1,11 @@
 const AIR_QUALITY_API =
     "https://air-quality-api.open-meteo.com/v1/air-quality";
 
+const WEATHER_API =
+    "https://api.open-meteo.com/v1/forecast";
+
 export async function getAirQuality(latitude, longitude) {
+
     const params = new URLSearchParams({
         latitude,
         longitude,
@@ -19,16 +23,36 @@ export async function getAirQuality(latitude, longitude) {
         timezone: "auto"
     });
 
-    const response = await fetch(`${AIR_QUALITY_API}?${params}`);
+    const weatherParams = new URLSearchParams({
+        latitude,
+        longitude,
+        current: "temperature_2m",
+        timezone: "auto"
+    });
 
-    if (!response.ok) {
+    const [aqiResponse, weatherResponse] = await Promise.all([
+        fetch(`${AIR_QUALITY_API}?${params}`),
+        fetch(`${WEATHER_API}?${weatherParams}`)
+    ]);
+
+    if (!aqiResponse.ok) {
         throw new Error("Unable to fetch air quality data.");
     }
 
-    const data = await response.json();
+    const data = await aqiResponse.json();
 
     if (!data.current) {
         throw new Error("Current air quality data unavailable.");
+    }
+
+    // Temperature is supplementary; AQI should still work if weather fails.
+    if (weatherResponse.ok) {
+        const weather = await weatherResponse.json();
+
+        data.current.temperature_2m =
+            weather.current?.temperature_2m ?? null;
+    } else {
+        data.current.temperature_2m = null;
     }
 
     return data;

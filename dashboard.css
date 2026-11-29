@@ -2304,3 +2304,659 @@ body.smart-map-active {
 .dock .item.is-active svg {
   stroke: #2B2B2B !important;
 }
+/* GAUGE AQI NUMBER COLOR */
+.gauge-center .aqi-value,
+.gauge-center .aqi-number,
+.aqi-value {
+  color: #2B2B2B !important;
+  -webkit-text-fill-color: #2B2B2B !important;
+}
+/* ═══════════════════════════════════════════════
+   VAYU — LIME MIST GLASS
+   Permanent Satisfactory Theme
+═══════════════════════════════════════════════ */
+
+:root {
+  --aqi-top: #E4E6BD;
+  --aqi-mid: #CFD493;
+  --aqi-rim: #D6DF4A;
+
+  --aqi-dark-1: #1C1E0C;
+  --aqi-dark-2: #353A17;
+  --aqi-accent: #CFDC4A;
+
+  --glass-bg: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.30);
+  --glass-shadow: 0 12px 40px rgba(28, 30, 12, 0.13);
+}
+
+/* Main background */
+html,
+body {
+  background:
+    radial-gradient(ellipse at 50% 38%,
+      rgba(212, 214, 187, 0.48) 0%,
+      transparent 48%),
+    linear-gradient(
+      180deg,
+      var(--aqi-top) 0%,
+      var(--aqi-mid) 48%,
+      var(--aqi-dark-2) 100%
+    ) !important;
+
+  background-attachment: fixed !important;
+  transition: background 0.8s ease;
+}
+
+/* Dashboard screen */
+.yu-screen {
+  background: transparent !important;
+}
+
+/* Main AQI panel */
+.aqi-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+
+/* AQI number and hero text */
+.aqi-value,
+.aqi-number,
+.aqi-category,
+.aqi-label,
+.aqi-panel h1,
+.aqi-panel h2,
+.aqi-panel p {
+  color: #fff !important;
+}
+
+/* Glass cards */
+.glass-card,
+.pollutant-card,
+.stat-card,
+.info-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.25),
+    rgba(255,255,255,0.07)
+  ) !important;
+
+  border: 1px solid var(--glass-border) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,0.35),
+    var(--glass-shadow) !important;
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 28px;
+  transition: background 0.8s ease, border 0.8s ease;
+}
+
+/* Glass card typography */
+.glass-card *,
+.pollutant-card *,
+.stat-card *,
+.info-card * {
+  color: #fff;
+}
+
+/* Health mode */
+.health-mode,
+.health-card {
+  background: linear-gradient(
+    145deg,
+    #353A17,
+    #1C1E0C
+  ) !important;
+
+  border: 1px solid rgba(214,223,74,0.2) !important;
+  color: #fff !important;
+  border-radius: 28px;
+}
+
+/* Lime accent buttons */
+button.primary,
+.primary-btn,
+.action-btn {
+  background: var(--aqi-accent);
+  color: var(--aqi-dark-1);
+  border: none;
+}
+
+/* Bottom navigation */
+.dock .hub {
+  background: linear-gradient(
+    145deg,
+    rgba(53,58,23,0.94),
+    rgba(28,30,12,0.97)
+  ) !important;
+
+  border: 1px solid rgba(255,255,255,0.24);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.22);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.dock .main,
+.dock .item {
+  color: #fff;
+}
+
+.dock .item.is-active,
+.dock .dock-btn.is-active {
+  background: var(--aqi-accent) !important;
+  color: var(--aqi-dark-1) !important;
+}
+
+.dock .item.is-active svg,
+.dock .dock-btn.is-active svg {
+  color: var(--aqi-dark-1) !important;
+  stroke: var(--aqi-dark-1) !important;
+}
+
+/* Smooth theme transitions */
+.glass-card,
+.pollutant-card,
+.stat-card,
+.info-card,
+.health-mode,
+.health-card,
+.dock .hub {
+  transition: all 0.8s ease;
+}
+
+/* Keep Smart Map overlay independent */
+.smart-map-overlay[hidden] {
+  display: none !important;
+}
+
+.smart-map-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+/* ── CITY SEARCH POPOVER ───────────────────── */
+
+.location-search-popover {
+    min-width: 270px;
+    max-width: 340px;
+}
+
+.city-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    margin: 12px 0 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+}
+
+.city-search-icon {
+    font-size: 22px;
+    opacity: .65;
+}
+
+.city-search-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #1C1E0C;
+    font: inherit;
+    font-size: 13px;
+}
+
+.city-search-wrap input::placeholder {
+    color: rgba(28, 30, 12, .55);
+}
+
+.popular-label {
+    margin-top: 14px;
+}
+
+.popular-cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0 15px;
+}
+
+.city-chip {
+    border: 1px solid rgba(255, 255, 255, .55);
+    background: rgba(255, 255, 255, .35);
+    color: #1C1E0C;
+    border-radius: 30px;
+    padding: 8px 11px;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.city-chip:hover {
+    background: rgba(255, 255, 255, .75);
+    transform: translateY(-1px);
+}
+
+.city-search-results {
+    display: flex;
+    flex-direction: column;
+    max-height: 190px;
+    overflow-y: auto;
+    gap: 5px;
+}
+
+.city-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .3);
+    color: #1C1E0C;
+    text-align: left;
+    cursor: pointer;
+}
+
+.city-result:hover {
+    background: rgba(255, 255, 255, .7);
+}
+
+.city-result-name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.city-result-details {
+    font-size: 10px;
+    opacity: .65;
+}
+
+.use-current-location {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-radius: 12px;
+    background: rgba(28, 30, 12, .9);
+    color: white;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.city-search-status {
+    min-height: 14px;
+    margin: 8px 2px 0;
+    font-size: 10px;
+    opacity: .7;
+}
+
+.city-search-results[hidden] {
+    display: none;
+}
+@property --t1 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #e4e6bd;
+}
+
+@property --t2 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #cfd493;
+}
+
+@property --rim {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #d6df4a;
+}
+
+@property --d1 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #1c1e0c;
+}
+
+@property --d2 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #353a17;
+}
+
+.yu-screen {
+    background:
+        radial-gradient(
+            75% 36% at 50% 56%,
+            color-mix(in srgb, var(--rim) 75%, transparent),
+            transparent 72%
+        ),
+        linear-gradient(
+            180deg,
+            var(--t1) 0%,
+            var(--t2) 42%,
+            var(--d1) 100%
+        ) !important;
+
+    transition:
+        --t1 .9s,
+        --t2 .9s,
+        --rim .9s,
+        --d1 .9s,
+        --d2 .9s;
+}
+/* =========================================
+   VAYU — BUTTON GLASS UI
+   ARC NAVIGATION LEFT UNTOUCHED
+========================================= */
+
+:root {
+    --btn-ink: #26352C;
+    --btn-lime: #E4F04A;
+    --btn-alert: #E8573F;
+
+    --btn-glass-bg: linear-gradient(
+        160deg,
+        rgba(255,255,255,.50),
+        rgba(255,255,255,.18)
+    );
+
+    --btn-glass-border: rgba(255,255,255,.65);
+
+    --btn-glass-shadow:
+        inset 0 1px 0 rgba(255,255,255,.8),
+        0 10px 22px rgba(30,40,20,.14);
+
+    --btn-dark-bg: linear-gradient(
+        145deg,
+        rgba(53,53,53,.92),
+        rgba(25,27,25,.96)
+    );
+
+    --btn-dark-border: rgba(255,255,255,.14);
+}
+
+/* LIGHT GLASS BUTTONS — ARC EXCLUDED */
+
+.loc,
+.hdr-pill,
+.hdr-icon-btn,
+.avatar-btn,
+.glass,
+.city-chip {
+    background: var(--btn-glass-bg);
+    border: 1px solid var(--btn-glass-border);
+    box-shadow: var(--btn-glass-shadow);
+
+    color: var(--btn-ink);
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transition:
+        transform .22s ease,
+        background .3s ease,
+        box-shadow .3s ease,
+        border-color .3s ease;
+}
+
+/* LOCATION PILL */
+
+.loc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    color: var(--btn-ink);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.loc svg,
+.hdr-pill svg,
+.hdr-icon-btn svg {
+    color: var(--btn-ink);
+}
+
+/* AVATAR */
+
+.avatar-btn {
+    color: var(--btn-ink);
+    font-weight: 600;
+}
+
+/* NOTIFICATION DOT */
+
+.hdr-icon-btn::after {
+    background: var(--btn-alert);
+}
+
+/* DARK GLASS — BOTTOM DOCK / SHEETS */
+
+.nav-drawer,
+.circular-dock,
+.dock,
+.hub,
+.bg,
+.popover,
+.city-search-popover {
+    background: var(--btn-dark-bg);
+    border: 1px solid var(--btn-dark-border);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* DARK AREA TEXT */
+
+.nav-drawer,
+.circular-dock,
+.dock,
+.hub,
+.bg,
+.popover,
+.city-search-popover {
+    color: #fff;
+}
+
+/* DARK AREA ICONS */
+
+.nav-drawer svg,
+.circular-dock svg,
+.dock svg,
+.hub svg,
+.bg svg {
+    color: #fff;
+}
+
+/* ACTIVE DOCK BUTTON — ARC EXCLUDED */
+
+.dock-btn.is-active,
+.dock .is-active {
+    background: var(--btn-lime);
+    border-color: rgba(228,240,74,.85);
+    color: var(--btn-ink);
+
+    box-shadow:
+        0 0 18px rgba(228,240,74,.22),
+        inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+.dock-btn.is-active svg,
+.dock .is-active svg {
+    color: var(--btn-ink);
+}
+
+/* CITY SELECTED ROW */
+
+.city-result.active,
+.city-result.is-active,
+.city-option.active,
+.city-option.is-active {
+    background: var(--btn-lime);
+    color: var(--btn-ink);
+}
+
+/* PRESS FEEDBACK — ARC EXCLUDED */
+
+.loc:active,
+.hdr-pill:active,
+.hdr-icon-btn:active,
+.avatar-btn:active,
+.city-chip:active,
+.dock-btn:active {
+    transform: scale(.95);
+    filter: brightness(.96);
+}
+
+/* HOVER FEEDBACK — ARC EXCLUDED */
+
+@media (hover: hover) {
+    .loc:hover,
+    .hdr-pill:hover,
+    .hdr-icon-btn:hover,
+    .avatar-btn:hover,
+    .city-chip:hover,
+    .dock-btn:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* KEYBOARD ACCESSIBILITY — ARC EXCLUDED */
+
+.loc:focus-visible,
+.hdr-pill:focus-visible,
+.hdr-icon-btn:focus-visible,
+.avatar-btn:focus-visible,
+.city-chip:focus-visible,
+.dock-btn:focus-visible {
+    outline: 2px solid var(--btn-lime);
+    outline-offset: 3px;
+}
+/* =========================================
+   VAYU — PREMIUM CIRCULAR AQI GAUGE
+========================================= */
+
+.gauge-wrap {
+    position: relative;
+}
+
+/* SVG */
+.gauge-svg {
+    overflow: visible;
+}
+
+/* Slowly rotating dashed ring */
+.gauge-spin {
+    transform-origin: 130px 130px;
+    animation: vayuGaugeSpin 50s linear infinite;
+}
+
+@keyframes vayuGaugeSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Progress ring */
+#aqi-progress-ring {
+    transform: rotate(-90deg);
+    transform-origin: 130px 130px;
+
+    stroke: var(--rim);
+    stroke-dasharray: 728.85;
+    stroke-dashoffset: 728.85;
+
+    transition:
+        stroke-dashoffset 1s cubic-bezier(.3, 1, .4, 1),
+        stroke .9s ease;
+
+    filter: drop-shadow(0 0 8px var(--rim));
+}
+
+/* Moving thumb */
+#aqi-thumb {
+    transform-box: view-box;
+    transform-origin: 130px 130px;
+
+    transition:
+        transform 1s cubic-bezier(.3, 1, .4, 1);
+}
+
+/* Inner glass core */
+.gauge-center {
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 50% 30%,
+            rgba(255,255,255,.18),
+            rgba(14,22,16,.68) 75%
+        );
+
+    border: 1px solid rgba(255,255,255,.28);
+
+    box-shadow:
+        inset 0 2px 0 rgba(255,255,255,.25),
+        inset 0 -20px 40px rgba(0,0,0,.25),
+        0 20px 40px rgba(0,0,0,.20);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .gauge-spin {
+        animation: none;
+    }
+
+    #aqi-progress-ring,
+    #aqi-thumb {
+        transition: none;
+    }
+}
+.gauge-center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 55%; /* outer gauge ke andar circular fit */
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--d2, rgba(52, 73, 69, 0.25)) 0%, var(--d1, rgba(52, 73, 69, 0.08)) 75%, transparent 100%);
+  pointer-events: none;
+  color: #dfeadd;
+}
+/* AQI GAUGE — FORCE WHITE NUMBER */
+.gauge-wrap .gauge-center #aqi-value {
+    color: #dfeadd !important;
+    -webkit-text-fill-color: #ffffffe0 !important;
+    opacity: 1 !important;
+}
+.gauge-wrap .gauge-center,
+.gauge-wrap .gauge-center * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1;
+}
+/* Hide AQI category text inside gauge */
+.gauge-wrap .gauge-center .aqi-status {
+    display: none !important;
+}

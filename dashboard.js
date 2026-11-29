@@ -8,35 +8,10 @@ import { getUserLocation } from "./location.js";
 import { initializeSmartMap } from "./smart-map.js";
 
 document.addEventListener("DOMContentLoaded", () => {
+// ── LOCATION / AQI STATE ──────────────────────
 
-  // ── AUTHENTICATION GUARD ──────────────────────
-observeAuthState((user) => {
-    if (!user) {
-        window.location.replace("./login.html");
-        return;
-    }
-    // ── LIVE AIR QUALITY DATA ──────────────────
+let activeAqiRequest = 0;
 
-async function loadAirQuality() {
-    try {
-        // 1. Get user's location
-        const location = await getUserLocation();
-
-        console.log("User Location:", location);
-
-        // 2. Fetch air quality data
-        const airQuality = await getAirQuality(
-            location.latitude,
-            location.longitude
-        );
-
-      // 3. Display API response
-console.log("Air Quality Data:", airQuality);
-
-const current = airQuality.current;
-renderSmartWindow(airQuality);
-
-// AQI category
 function getAQIStatus(aqi) {
     if (aqi <= 50) return "Good";
     if (aqi <= 100) return "Moderate";
@@ -45,58 +20,160 @@ function getAQIStatus(aqi) {
     if (aqi <= 300) return "Very Unhealthy";
     return "Hazardous";
 }
+const AQI_THEMES = [
+    { m: 50,  n: "Good",         t1: "#d4e6d2", t2: "#aecbae", rim: "#8fd07a", d1: "#0f2018", d2: "#1b3427" },
+    { m: 100, n: "Satisfactory", t1: "#e4e6bd", t2: "#cfd493", rim: "#d6df4a", d1: "#1c1e0c", d2: "#353a17" },
+    { m: 200, n: "Moderate",     t1: "#ecd6b4", t2: "#e3b784", rim: "#f0a24b", d1: "#221208", d2: "#422510" },
+    { m: 300, n: "Poor",         t1: "#ebc3b0", t2: "#dd9680", rim: "#ea6a45", d1: "#240d09", d2: "#461a11" },
+    { m: 400, n: "Very Poor",    t1: "#dcb4bd", t2: "#bb7f93", rim: "#c94764", d1: "#1d0a12", d2: "#3a1426" },
+    { m: 999, n: "Severe",       t1: "#c9a7c4", t2: "#9a6a9a", rim: "#8e3a8a", d1: "#160a1a", d2: "#2d1233" }
+];
 
-// Format pollutant values
+function applyAQITheme(aqi) {
+    const theme = AQI_THEMES.find(item => aqi <= item.m);
+
+    if (!theme) return;
+
+    const screen = document.querySelector(".yu-screen");
+
+    if (!screen) return;
+
+    ["t1", "t2", "rim", "d1", "d2"].forEach(key => {
+        screen.style.setProperty(`--${key}`, theme[key]);
+    });
+}
+
 function formatValue(value) {
     return value != null ? Number(value).toFixed(1) : "--";
 }
 
-// Update main AQI
-document.getElementById("aqi-value").textContent =
-    current.us_aqi ?? "--";
+function renderAirQuality(airQuality, locationName) {
 
-document.getElementById("aqi-status").textContent =
-    current.us_aqi != null
-        ? getAQIStatus(current.us_aqi)
-        : "Data unavailable";
+  const current = airQuality.current;
+const aqi = Number(current.us_aqi);
 
-// Update pollutant metrics
-document.getElementById("m-pm25").textContent =
-    formatValue(current.pm2_5);
+// Apply full dashboard AQI theme
+if (Number.isFinite(aqi)) {
+    applyAQITheme(aqi);
+}
+    
 
-document.getElementById("m-pm10").textContent =
-    formatValue(current.pm10);
+    document.getElementById("aqi-value").textContent =
+        current.us_aqi ?? "--";
 
-// Update location labels
-document.getElementById("current-location-label").textContent =
-    "Current Location";
+    document.getElementById("aqi-status").textContent =
+        current.us_aqi != null
+            ? getAQIStatus(current.us_aqi)
+            : "Data unavailable";
 
-document.getElementById("gauge-location-text").textContent =
-    "Current Location";
+    document.getElementById("m-pm25").textContent =
+        formatValue(current.pm2_5);
 
-// Update timestamp
-document.getElementById("gauge-updated-text").textContent =
-    `Updated at ${new Date(current.time).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-    })}`;
+    document.getElementById("m-pm10").textContent =
+        formatValue(current.pm10);
 
-// Update API status badge
-document.getElementById("data-state-badge").textContent =
-    "Live Data";
+    const tempEl = document.getElementById("m-temp");
 
-console.table({
-    "US AQI": current.us_aqi,
-    "PM2.5": current.pm2_5,
-    "PM10": current.pm10
-});
+    if (tempEl) {
+        tempEl.textContent =
+            current.temperature_2m != null
+                ? `${Number(current.temperature_2m).toFixed(1)}°`
+                : "--";
+    }
+
+    document.getElementById("current-location-label").textContent =
+        locationName;
+
+    document.getElementById("gauge-location-text").textContent =
+        locationName;
+
+    document.getElementById("gauge-updated-text").textContent =
+        `Updated at ${new Date(current.time).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        })}`;
+
+    document.getElementById("data-state-badge").textContent =
+        "Live Data";
+
+    if (current.us_aqi != null) {
+        setGaugeProgress((Number(current.us_aqi) / 300) * 100);
+    }
+
+    renderSmartWindow(airQuality);
+}
+
+async function fetchAndRenderAirQuality(latitude, longitude, locationName) {
+
+    const requestId = ++activeAqiRequest;
+
+    const statusEl = document.getElementById("city-search-status");
+
+    if (statusEl) {
+        statusEl.textContent = `Fetching AQI for ${locationName}...`;
+    }
+
+    try {
+        const airQuality = await getAirQuality(latitude, longitude);
+
+        // Ignore an older request if a newer location was selected.
+        if (requestId !== activeAqiRequest) return;
+
+        renderAirQuality(airQuality, locationName);
+
+        if (statusEl) statusEl.textContent = "";
+
+        closeAllPopovers();
 
     } catch (error) {
+
+        if (requestId !== activeAqiRequest) return;
+
         console.error("Air Quality Error:", error);
+
+        if (statusEl) {
+            statusEl.textContent =
+                "Unable to fetch air quality. Please try again.";
+        }
     }
 }
 
-loadAirQuality();
+async function loadCurrentLocation() {
+
+    const statusEl = document.getElementById("city-search-status");
+
+    if (statusEl) {
+        statusEl.textContent = "Detecting your location...";
+    }
+
+    try {
+        const location = await getUserLocation();
+
+        await fetchAndRenderAirQuality(
+            location.latitude,
+            location.longitude,
+            "Current Location"
+        );
+
+    } catch (error) {
+
+        console.error("Location Error:", error);
+
+        if (statusEl) {
+            statusEl.textContent =
+                "Unable to detect location. Check location permission.";
+        }
+    }
+}
+  // ── AUTHENTICATION GUARD ──────────────────────
+observeAuthState((user) => {
+    if (!user) {
+        window.location.replace("./login.html");
+        return;
+    }
+    // ── LIVE AIR QUALITY DATA ──────────────────
+
+loadCurrentLocation();
 
     // Get user's name
     const fullName = user.displayName?.trim() || user.email?.split("@")[0] || "User";
@@ -122,6 +199,200 @@ loadAirQuality();
   const locationPopover      = document.getElementById("location-popover");
   const locationLabel        = document.getElementById("current-location-label");
   const locationOptions      = document.querySelectorAll(".popover-option");
+  // ── CITY SEARCH ──────────────────────────────
+
+const citySearchInput = document.getElementById("city-search-input");
+const citySearchResults = document.getElementById("city-search-results");
+const citySearchStatus = document.getElementById("city-search-status");
+const useCurrentLocationBtn =
+    document.getElementById("use-current-location");
+
+let searchTimeout = null;
+let searchController = null;
+
+async function searchCities(query) {
+
+    if (!query || query.trim().length < 2) {
+        citySearchResults.hidden = true;
+        citySearchResults.innerHTML = "";
+        return;
+    }
+
+    if (searchController) {
+        searchController.abort();
+    }
+
+    searchController = new AbortController();
+
+    try {
+
+        citySearchStatus.textContent = "Searching cities...";
+
+        const params = new URLSearchParams({
+            name: query.trim(),
+            count: "7",
+            language: "en",
+            format: "json"
+        });
+
+        const response = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?${params}`,
+            { signal: searchController.signal }
+        );
+
+        if (!response.ok) {
+            throw new Error("City search failed.");
+        }
+
+        const data = await response.json();
+
+        citySearchResults.innerHTML = "";
+
+        if (!data.results?.length) {
+            citySearchResults.hidden = false;
+            citySearchStatus.textContent = "No cities found.";
+            return;
+        }
+
+        data.results.forEach(city => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "city-result";
+            button.setAttribute("role", "option");
+
+            const cityName = document.createElement("span");
+            cityName.className = "city-result-name";
+            cityName.textContent = city.name;
+
+            const details = document.createElement("span");
+            details.className = "city-result-details";
+
+            details.textContent = [
+                city.admin1,
+                city.country
+            ].filter(Boolean).join(", ");
+
+            button.append(cityName, details);
+
+            button.addEventListener("click", () => {
+
+                const locationName = city.name;
+
+                citySearchInput.value = locationName;
+
+                fetchAndRenderAirQuality(
+                    city.latitude,
+                    city.longitude,
+                    locationName
+                );
+            });
+
+            citySearchResults.appendChild(button);
+        });
+
+        citySearchResults.hidden = false;
+        citySearchStatus.textContent = "";
+
+    } catch (error) {
+
+        if (error.name === "AbortError") return;
+
+        console.error("City Search Error:", error);
+
+        citySearchStatus.textContent =
+            "Unable to search cities. Try again.";
+    }
+}
+
+
+// Search input with debounce
+citySearchInput?.addEventListener("input", () => {
+
+    clearTimeout(searchTimeout);
+
+    const query = citySearchInput.value.trim();
+
+    if (query.length < 2) {
+        citySearchResults.hidden = true;
+        citySearchResults.innerHTML = "";
+        citySearchStatus.textContent = "";
+        return;
+    }
+
+    searchTimeout = setTimeout(() => {
+        searchCities(query);
+    }, 300);
+
+});
+
+
+// Popular city buttons
+document.querySelectorAll(".city-chip").forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+        const cityName = button.dataset.city;
+
+        citySearchInput.value = cityName;
+
+        citySearchResults.hidden = true;
+
+        try {
+
+            citySearchStatus.textContent =
+                `Finding ${cityName}...`;
+
+            const params = new URLSearchParams({
+                name: cityName,
+                count: "1",
+                language: "en",
+                format: "json"
+            });
+
+            const response = await fetch(
+                `https://geocoding-api.open-meteo.com/v1/search?${params}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to find city.");
+            }
+
+            const data = await response.json();
+            const city = data.results?.[0];
+
+            if (!city) {
+                throw new Error("City not found.");
+            }
+
+            await fetchAndRenderAirQuality(
+                city.latitude,
+                city.longitude,
+                city.name
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            citySearchStatus.textContent =
+                `Unable to load ${cityName}.`;
+        }
+    });
+
+});
+
+
+// Restore GPS location
+useCurrentLocationBtn?.addEventListener("click", () => {
+
+    citySearchInput.value = "";
+    citySearchResults.hidden = true;
+
+    loadCurrentLocation();
+
+});
   const notificationsBtn     = document.getElementById("btn-notifications");
   const notificationsPopover = document.getElementById("notifications-popover");
   const profileAvatarBtn     = document.getElementById("btn-profile");
@@ -831,7 +1102,7 @@ document.addEventListener("keydown", (e) => {
     progressRing.style.strokeDashoffset = `${RING_CIRCUMFERENCE}`;
   }
 
-  setDockExpanded(false, false);
+  setDockOpen(false);
 
 
 

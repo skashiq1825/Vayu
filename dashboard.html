@@ -47,16 +47,55 @@
             </svg>
           </button>
 
-          <div id="location-popover" class="glass-popover" role="dialog" aria-label="Select location" hidden>
-            <p class="popover-label">Choose location</p>
-            <ul class="popover-list" role="listbox">
-              <li><button class="popover-option" role="option" data-value="Current location">📍 Current
-                  location</button></li>
-              <li><button class="popover-option" role="option" data-value="Mumbai">🏙 Mumbai</button></li>
-              <li><button class="popover-option" role="option" data-value="Delhi">🌆 Delhi</button></li>
-              <li><button class="popover-option" role="option" data-value="Bangalore">🌿 Bangalore</button></li>
-            </ul>
-          </div>
+        <div
+    id="location-popover"
+    class="glass-popover location-search-popover"
+    role="dialog"
+    aria-label="Select location"
+    hidden
+>
+    <p class="popover-label">Explore air quality</p>
+
+    <div class="city-search-wrap">
+        <span class="city-search-icon">⌕</span>
+
+        <input
+            type="text"
+            id="city-search-input"
+            placeholder="Search city..."
+            autocomplete="off"
+            aria-label="Search for a city"
+        />
+    </div>
+
+    <div
+        id="city-search-results"
+        class="city-search-results"
+        role="listbox"
+        aria-label="City suggestions"
+        hidden
+    ></div>
+
+    <p class="popover-label popular-label">Popular cities</p>
+
+    <div class="popular-cities">
+        <button class="city-chip" data-city="Bangalore">Bangalore</button>
+        <button class="city-chip" data-city="Delhi">Delhi</button>
+        <button class="city-chip" data-city="Mumbai">Mumbai</button>
+        <button class="city-chip" data-city="Jamshedpur">Jamshedpur</button>
+        <button class="city-chip" data-city="Bhubaneswar">Bhubaneswar</button>
+        <button class="city-chip" data-city="Kolkata">Kolkata</button>
+        <button class="city-chip" data-city="Chennai">Chennai</button>
+        <button class="city-chip" data-city="Hyderabad">Hyderabad</button>
+    </div>
+
+    <button id="use-current-location" class="use-current-location">
+        <span>⌖</span>
+        Use Current Location
+    </button>
+
+    <p id="city-search-status" class="city-search-status" aria-live="polite"></p>
+</div>
         </div>
       </div>
 
@@ -196,47 +235,63 @@
 
           <!-- Circular AQI Gauge -->
           <div class="gauge-wrap">
-            <svg class="gauge-svg" viewBox="0 0 260 260" aria-hidden="true">
-              <defs>
-                <radialGradient id="gaugeGradFill" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#E4E3BC" stop-opacity="0.6" />
-                  <stop offset="70%" stop-color="#D5E3E8" stop-opacity="0.3" />
-                  <stop offset="100%" stop-color="#F7F5F1" stop-opacity="0.1" />
-                </radialGradient>
-                <radialGradient id="gaugeGlowGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#344945" stop-opacity="0" />
-                  <stop offset="80%" stop-color="#344945" stop-opacity="0.08" />
-                  <stop offset="100%" stop-color="#344945" stop-opacity="0.18" />
-                </radialGradient>
-                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#344945" />
-                  <stop offset="100%" stop-color="#D5E3E8" />
-                </linearGradient>
-              </defs>
+        <svg class="gauge-svg" viewBox="0 0 260 260" aria-hidden="true">
 
-              <!-- Outer ambient glow ring -->
-              <circle cx="130" cy="130" r="122" fill="none" stroke="#344945" stroke-width="1" stroke-opacity="0.08" />
+    <!-- Slowly rotating dashed outer ring -->
+    <circle
+        class="gauge-spin"
+        cx="130"
+        cy="130"
+        r="124"
+        fill="none"
+        stroke="rgba(255,255,255,.45)"
+        stroke-width="1.5"
+        stroke-dasharray="3 7"
+    />
 
-              <!-- Dotted border -->
-              <circle cx="130" cy="130" r="118" fill="none" stroke="#344945" stroke-width="1" stroke-dasharray="3 7"
-                stroke-opacity="0.25" stroke-linecap="round" />
+    <!-- Background track -->
+    <circle
+        cx="130"
+        cy="130"
+        r="116"
+        fill="none"
+        stroke="rgba(255,255,255,.20)"
+        stroke-width="8"
+    />
 
-              <!-- Glass fill -->
-              <circle cx="130" cy="130" r="112" fill="url(#gaugeGradFill)" />
-              <circle cx="130" cy="130" r="112" fill="url(#gaugeGlowGrad)" />
+    <!-- AQI progress ring -->
+    <circle
+        id="aqi-progress-ring"
+        cx="130"
+        cy="130"
+        r="116"
+        fill="none"
+        stroke="var(--rim)"
+        stroke-width="8"
+        stroke-linecap="round"
+        stroke-dasharray="728.85"
+        stroke-dashoffset="728.85"
+    />
 
-              <!-- Track ring -->
-              <circle cx="130" cy="130" r="116" fill="none" stroke="#E0DCD1" stroke-width="6" stroke-opacity="0.6"
-                stroke-linecap="round" />
+    <!-- Moving white thumb -->
+    <g id="aqi-thumb">
+        <circle
+            cx="130"
+            cy="14"
+            r="8"
+            fill="#ffffff"
+        />
+        <circle
+            cx="130"
+            cy="14"
+            r="13"
+            fill="none"
+            stroke="rgba(255,255,255,.55)"
+            stroke-width="1"
+        />
+    </g>
 
-              <!-- Progress ring -->
-              <circle id="aqi-progress-ring" cx="130" cy="130" r="116" fill="none" stroke="url(#ringGradient)"
-                stroke-width="6" stroke-linecap="round" transform="rotate(-90 130 130)" />
-
-              <!-- Needle line -->
-              
-            </svg>
-
+</svg>
             <!-- Center content -->
             <div class="gauge-center">
               <span class="gauge-location" id="gauge-location-text">My Location</span>
