@@ -33,7 +33,7 @@ export async function initializeSmartMap() {
     if (!mapContainer) return;
 
     setupRouteDrawer();
-    setupDestinationAutocomplete();
+    setupRouteAutocomplete();
 
     if (mapInitialized) {
         map.resize();
@@ -302,134 +302,146 @@ async function searchPlace(query) {
 let destinationSearchTimer;
 let destinationController;
 
-function setupDestinationAutocomplete() {
-    const input = document.getElementById("route-to");
+function setupRouteAutocomplete() {
 
-    if (!input || input.dataset.autocompleteReady) return;
+    const inputs = [
+        {
+            id: "route-from",
+            isOrigin: true
+        },
+        {
+            id: "route-to",
+            isOrigin: false
+        }
+    ];
 
-    input.dataset.autocompleteReady = "true";
+    inputs.forEach(({ id, isOrigin }) => {
 
-    const wrapper = input.parentElement;
+        const input = document.getElementById(id);
+        if (!input) return;
 
-    wrapper.style.position = "relative";
+        const suggestions = document.createElement("div");
+        suggestions.className = "vayu-autocomplete-list";
+        suggestions.id = `${id}-suggestions`;
 
-    const suggestions = document.createElement("div");
-    suggestions.className = "destination-suggestions";
+        input.insertAdjacentElement("afterend", suggestions);
 
-    wrapper.appendChild(suggestions);
+        let debounceTimer;
+        let requestNumber = 0;
 
-    function closeSuggestions() {
-        suggestions.innerHTML = "";
-        suggestions.classList.remove("active");
-    }
-
-    input.addEventListener("input", () => {
-        clearTimeout(destinationSearchTimer);
-
-        if (destinationController) {
-            destinationController.abort();
+        function hideSuggestions() {
+            suggestions.style.display = "none";
         }
 
-        const query = input.value.trim();
+        function addSuggestion(name, detail, latitude, longitude, isCurrent = false) {
 
-        if (query.length < 2) {
-            closeSuggestions();
-            return;
-        }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "vayu-autocomplete-item";
 
-        destinationSearchTimer = setTimeout(async () => {
-            try {
-                destinationController = new AbortController();
+            const icon = isCurrent ? "📍" : "📌";
 
-                const url = new URL("https://photon.komoot.io/api/");
+            button.innerHTML = `
+                <span>${icon}</span>
+                <div>
+                    <strong></strong>
+                    <small></small>
+                </div>
+            `;
 
-                url.searchParams.set("q", query);
-                url.searchParams.set("limit", "8");
-                url.searchParams.set("lang", "en");
-                url.searchParams.set("lat", "20.5");
-                url.searchParams.set("lon", "85.5");
+            button.querySelector("strong").textContent = name;
+            button.querySelector("small").textContent = detail;
 
-                const response = await fetch(url, {
-                    signal: destinationController.signal
-                });
+            button.addEventListener("click", () => {
 
-                const data = await response.json();
+                input.value = name;
 
-                suggestions.innerHTML = "";
-
-                if (!data.features || !data.features.length) {
-                    suggestions.innerHTML =
-                        `<div class="suggestion-empty">No locations found</div>`;
-
-                    suggestions.classList.add("active");
-                    return;
+                if (isCurrent) {
+                    input.dataset.selectedLocation = "current";
+                } else {
+                    delete input.dataset.selectedLocation;
                 }
 
-                data.features.forEach(feature => {
-                    const p = feature.properties;
+                hideSuggestions();
+            });
 
-                    const name = p.name || p.city || "Unknown place";
+            suggestions.appendChild(button);
+        }
 
-                    const details = [
-                        p.city,
-                        p.state,
-                        p.country
-                    ]
-                        .filter(Boolean)
-                        .filter((value, index, array) =>
-                            array.indexOf(value) === index
-                        )
-                        .filter(value => value !== name)
-                        .join(", ");
+        input.addEventListener("input", () => {
 
-                    const item = document.createElement("button");
+            clearTimeout(debounceTimer);
 
-                    item.type = "button";
-                    item.className = "destination-suggestion";
+            const query = input.value.trim();
+            const requestId = ++requestNumber;
 
-                    item.innerHTML = `
-                        <span class="suggestion-icon">
-                            <i class="ri-map-pin-line"></i>
-                        </span>
-                        <span class="suggestion-text">
-                            <strong></strong>
-                            <small></small>
-                        </span>
-                    `;
+            delete input.dataset.selectedLocation;
+            suggestions.innerHTML = "";
 
-                    item.querySelector("strong").textContent = name;
-                    item.querySelector("small").textContent = details;
+            if (!query) {
+                hideSuggestions();
+                return;
+            }
 
-                    item.addEventListener("click", () => {
-                        input.value = name +
-                            (details ? ", " + details : "");
+            suggestions.style.display = "block";
 
-                        closeSuggestions();
+            // Current location suggestion
+            if (isOrigin && /^(c|cu|cur|curr|curre|current|loc|location|my)/i.test(query)) {
+
+                addSuggestion(
+                    "Current location",
+                    "Use your device GPS location",
+                    null,
+                    null,
+                    true
+                );
+            }
+
+            if (query.length < 2) return;
+
+            debounceTimer = setTimeout(async () => {
+
+                try {
+
+                    const results = await searchPlace(query);
+
+                    if (requestId !== requestNumber) return;
+
+                    results.slice(0, 6).forEach(place => {
+
+                        const detail = [
+                            place.city,
+                            place.state,
+                            place.country
+                        ].filter(Boolean).join(", ");
+
+                        addSuggestion(
+                            place.name,
+                            detail || "Location",
+                            place.latitude,
+                            place.longitude
+                        );
+
                     });
 
-                    suggestions.appendChild(item);
-                });
-
-                suggestions.classList.add("active");
-
-            } catch (error) {
-                if (error.name !== "AbortError") {
+                } catch (error) {
                     console.error("Autocomplete error:", error);
                 }
+
+            }, 350);
+
+        });
+
+        input.addEventListener("blur", () => {
+            setTimeout(hideSuggestions, 200);
+        });
+
+        input.addEventListener("focus", () => {
+            if (input.value.trim()) {
+                input.dispatchEvent(new Event("input"));
             }
-        }, 350);
-    });
+        });
 
-    document.addEventListener("click", event => {
-        if (!wrapper.contains(event.target)) {
-            closeSuggestions();
-        }
-    });
-
-    input.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeSuggestions();
-        }
     });
 }
 
@@ -709,16 +721,23 @@ function renderRouteRecommendations(routeResults, bestRoute) {
 
     }).join("");
 
-    panel.innerHTML = `
+   panel.innerHTML = `
+    <button class="vayu-route-toggle" type="button"
+        aria-expanded="false">
+        <div>
+            <span class="vayu-route-eyebrow">VAYU SMART ROUTING</span>
+            <strong>Route Suggestions</strong>
+            <small>${routeResults.length} routes analysed</small>
+        </div>
+        <span class="vayu-route-arrow"><svg id="route-drawer-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 15l-6-6-6 6"></path>
+                </svg></span>
+    </button>
+
+    <div class="vayu-route-content" hidden>
         <div class="vayu-route-heading">
-
-            <div>
-                <span class="vayu-route-eyebrow">VAYU SMART ROUTING</span>
-                <h3>Choose your route</h3>
-            </div>
-
+            <h3>Choose your route</h3>
             <span class="vayu-route-leaf">🌿</span>
-
         </div>
 
         <div class="vayu-route-list">
@@ -726,10 +745,23 @@ function renderRouteRecommendations(routeResults, bestRoute) {
         </div>
 
         <p class="vayu-route-disclaimer">
-            AQI values are regional model estimates, not
-            street-level pollution measurements.
+            AQI values are regional model estimates,
+            not street-level pollution measurements.
         </p>
-    `;
+    </div>
+`;
+
+const toggle = panel.querySelector(".vayu-route-toggle");
+const content = panel.querySelector(".vayu-route-content");
+
+toggle.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    content.hidden = expanded;
+    toggle.querySelector(".vayu-route-arrow").textContent =
+        expanded ? "⌄" : "⌃";
+});
 
     // ROUTE SELECTION
 
@@ -875,48 +907,75 @@ async function getRouteConstruction(coordinates) {
         out center tags;
     `;
 
-    const response = await fetch(
-        "https://overpass-api.de/api/interpreter",
-        {
+  // OVERPASS API FALLBACK SYSTEM
+
+const OVERPASS_SERVERS = [
+    "https://ovp.dresel.systems/api-as/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass-api.de/api/interpreter"
+];
+
+let data = null;
+let lastError = null;
+
+for (const server of OVERPASS_SERVERS) {
+
+    try {
+        console.log("🚧 Trying construction API:", server);
+
+        const response = await fetch(server, {
             method: "POST",
             headers: {
                 "Content-Type": "application/x-www-form-urlencoded"
             },
             body: "data=" + encodeURIComponent(query)
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error("Construction data unavailable.");
-    }
-
-    const data = await response.json();
-
-    // Remove duplicate OSM elements
-    const unique = new Map();
-
-    data.elements.forEach(element => {
-
-        const lat = element.lat ?? element.center?.lat;
-        const lon = element.lon ?? element.center?.lon;
-
-        if (lat == null || lon == null) return;
-
-        unique.set(`${element.type}-${element.id}`, {
-
-            id: element.id,
-            type: element.type,
-
-            latitude: lat,
-            longitude: lon,
-
-            tags: element.tags || {}
-
         });
 
-    });
+        if (!response.ok) {
+            throw new Error(`Server returned ${response.status}`);
+        }
 
-    return [...unique.values()];
+        data = await response.json();
+
+        console.log("✅ Construction API connected:", server);
+
+        break;
+
+    } catch (error) {
+
+        console.warn("⚠️ API failed:", server, error);
+        lastError = error;
+    }
+}
+
+if (!data) {
+    throw new Error(
+        "All construction data servers are unavailable: " +
+        (lastError?.message || "Unknown error")
+    );
+}
+
+    // Remove duplicate OSM elements
+const unique = {};
+
+data.elements.forEach(element => {
+    const lat = element.lat ?? element.center?.lat;
+    const lon = element.lon ?? element.center?.lon;
+
+    if (lat == null || lon == null) return;
+
+    const key = `${element.type}-${element.id}`;
+
+    unique[key] = {
+        id: element.id,
+        type: element.type,
+        latitude: lat,
+        longitude: lon,
+        tags: element.tags || {}
+    };
+});
+
+return Object.values(unique);
 
 }
 
@@ -1102,17 +1161,19 @@ async function planRoute() {
         // ORIGIN
 
         if (
-            fromValue.toLowerCase() === "current location" &&
-            currentLocation
-        ) {
+    fromInput.dataset.selectedLocation === "current" ||
+    fromValue.toLowerCase() === "current location"
+) {
+    if (!currentLocation) {
+        throw new Error("Current location is not available.");
+    }
 
-            origin = {
-                latitude: currentLocation.latitude,
-                longitude: currentLocation.longitude,
-                name: "Current location"
-            };
-
-        } else {
+    origin = {
+        latitude: currentLocation.latitude,
+        longitude: currentLocation.longitude,
+        name: "Current location"
+    };
+}else {
 
             const originResults = await searchPlace(fromValue);
 
@@ -1375,12 +1436,15 @@ try {
         constructionSites
     );
 
-} catch (error) {
+}  catch (error) {
+    console.error("🚧 Construction API Error:", error);
 
-    console.error("Construction detection error:", error);
+    updateRouteStatus(
+        "Construction data could not be loaded.",
+        "error"
+    );
 
     renderConstructionAlerts([]);
-
 }
         // FIT SELECTED ROUTE
 

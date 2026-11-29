@@ -7,7 +7,10 @@
      Sky:      #D5E3E8
      Viridian: #344945
 ═══════════════════════════════════════════════════════ */
-
+@font-face {
+  font-family: silk;
+  src: url(./assets/Silkscreen-Regular.ttf);
+}
 /* ── Reset & Base ───────────────────────────────────── */
 *,
 *::before,
@@ -432,11 +435,11 @@ button {
 }
 
 .metric-label h3 {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: black;
+  color: rgb(171, 171, 171);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform:capitalize;
   font-family: montserrat;
   font-weight: 300;
 }
@@ -570,7 +573,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  align-self: flex-end;
+  align-self: center;
 }
 
 .mode-btn {
@@ -1922,4 +1925,382 @@ body.smart-map-active {
     .vayu-construction-alerts {
         max-height: 35vh;
     }
+}
+/* ROUTE SUGGESTIONS ACCORDION */
+
+.vayu-route-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    color: #292820;
+    text-align: left;
+    cursor: pointer;
+}
+
+.vayu-route-toggle strong,
+.vayu-route-toggle small {
+    display: block;
+}
+
+.vayu-route-toggle strong {
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.vayu-route-toggle small {
+    font-size: 10px;
+    color: #999;
+    margin-top: 4px;
+}
+
+.vayu-route-arrow {
+    font-size: 23px;
+    color: #557C65;
+    transition: transform 0.2s ease;
+}
+
+.vayu-route-content[hidden] {
+    display: none !important;
+}
+
+.vayu-route-content {
+    padding: 12px 0 4px;
+}
+
+.vayu-route-content .vayu-route-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 4px 12px;
+}
+/* VAYU ROUTE AUTOCOMPLETE */
+
+.vayu-autocomplete-list {
+    display: none;
+    position: relative;
+    width: 100%;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 100;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+}
+
+.vayu-autocomplete-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border: none;
+    border-bottom: 1px solid #eee;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.vayu-autocomplete-item > span {
+    font-size: 19px;
+}
+
+.vayu-autocomplete-item strong,
+.vayu-autocomplete-item small {
+    display: block;
+}
+
+.vayu-autocomplete-item strong {
+    font-size: 13px;
+    color: #292820;
+}
+
+.vayu-autocomplete-item small {
+    margin-top: 4px;
+    font-size: 10px;
+    color: #999;
+}
+/* SILK — NUMBERS TYPOGRAPHY */
+
+.aqi-value,
+.metric-value,
+.stat-value,
+.temperature-value,
+.route-number,
+.vayu-route-metrics strong,
+.vayu-route-metrics small {
+    font-family: "Silk", sans-serif !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════════════════════════════════════════
+   VAYU — RADIAL BOTTOM NAVIGATION
+═══════════════════════════════════════════════ */
+
+.dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    z-index: 1000;
+    transition: transform .45s cubic-bezier(.3,.9,.3,1);
+}
+
+.dock.hide {
+    transform: translateY(220px);
+}
+
+/* CENTER HUB */
+
+.hub {
+    position: absolute;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 52px);
+    width: 0;
+    height: 0;
+}
+
+/* EXPANDING BACKGROUND */
+
+.dock .bg {
+    position: absolute;
+    left: -145px;
+    top: -145px;
+    width: 290px;
+    height: 290px;
+    border-radius: 50%;
+    
+
+    background: #3449453d;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: 0 8px 35px rgba(40,55,50,.12);
+
+    transform: scale(.2);
+    opacity: 0;
+
+    transition: .4s cubic-bezier(.3,.9,.3,1);
+    pointer-events: none;
+}
+
+/* COMMON BUTTON STYLE */
+
+.dock .item,
+.dock .main {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 50%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* RADIAL ITEMS */
+
+.dock .item {
+    left: -28px;
+    top: -28px;
+
+    width: 56px;
+    height: 56px;
+
+    color: #344945;
+    background: rgba(255, 255, 255, 0.301);
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    box-shadow: 0 4px 15px rgba(0,0,0,.10);
+
+    transform: scale(.3);
+    opacity: 0;
+    pointer-events: none;
+
+    transition:
+        transform .4s cubic-bezier(.3,.9,.3,1),
+        opacity .3s ease,
+        background .25s ease;
+}
+
+/* CENTER BUTTON */
+
+.dock .main {
+    left: -32px;
+    top: -32px;
+
+    width: 64px;
+    height: 64px;
+
+    background: #e4e3bc9f;
+    color: #71716a;
+
+    box-shadow: 0 6px 20px rgba(30,50,45,.25);
+
+    z-index: 5;
+    transition:
+        background .3s ease,
+        color .3s ease,
+        transform .3s ease;
+}
+
+/* ICON ANIMATION */
+
+.dock .main svg {
+    grid-area: 1 / 1;
+    transition: .3s ease;
+}
+
+.dock .main .x {
+    opacity: 0;
+    transform: rotate(-90deg);
+}
+
+/* OPEN STATE */
+
+.dock.open .bg {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.dock.open .item {
+    transform: translate(var(--x),var(--y)) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* STAGGER ANIMATION */
+
+.dock.open .item:nth-child(2) {
+    transition-delay: .04s;
+}
+
+.dock.open .item:nth-child(3) {
+    transition-delay: .08s;
+}
+
+.dock.open .item:nth-child(4) {
+    transition-delay: .12s;
+}
+
+.dock.open .item:nth-child(5) {
+    transition-delay: .16s;
+}
+
+/* CENTER BUTTON OPEN */
+
+.dock.open .main {
+    background: #fff;
+    color: #344945;
+    transform: rotate(90deg);
+}
+
+.dock.open .main .w {
+    opacity: 0;
+    transform: rotate(90deg);
+}
+
+.dock.open .main .x {
+    opacity: 1;
+    transform: rotate(0);
+}
+
+/* ACTIVE ITEM */
+
+.dock .item.is-active {
+    background: #9cb6b1;
+    color: #fff;
+    border-color: rgba(255,255,255,.5);
+}
+
+/* HOVER */
+
+@media (hover:hover) {
+    .dock .item:hover {
+        background: #344945;
+        color: #fff;
+        transform: translate(var(--x),var(--y)) scale(1.08);
+    }
+
+    .dock .main:hover {
+        transform: scale(1.05);
+    }
+}
+
+/* ACCESSIBILITY */
+
+.dock button:focus-visible {
+    outline: 2px solid #557C65;
+    outline-offset: 4px;
+}
+
+/* MOBILE */
+
+@media(max-width:480px) {
+    .hub {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
+    }
+
+    .dock .bg {
+        width: 270px;
+        height: 270px;
+        left: -135px;
+        top: -135px;
+    }
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion:reduce) {
+    .dock *,
+    .dock {
+        transition-duration: .01ms !important;
+    }
+}
+/* Move AQI gauge upward */
+.gauge-wrap {
+  position: relative;
+  top: -40px;
+}
+/* VAYU — SAGE GLASS BOTTOM NAV */
+
+.dock .bg {
+  background: rgba(140,140,136,.65) !important;
+  border: 1px solid rgba(255,255,255,.4) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
+}
+
+.dock .main,
+.dock .item {
+  background: #8e8e8a74 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  box-shadow: 0 5px 15px rgba(0,0,0,.1);
+}
+
+.dock .item.is-active {
+  background: #E4F04A !important;
+  color: #2B2B2B !important;
+  border-color: #E4F04A !important;
+}
+
+.dock .item.is-active svg {
+  stroke: #2B2B2B !important;
+}
+
+.dock .main svg,
+.dock .item svg {
+  stroke: #FFFFFF;
+}
+
+.dock .item.is-active svg {
+  stroke: #2B2B2B !important;
 }

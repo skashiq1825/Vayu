@@ -139,11 +139,13 @@ loadAirQuality();
 
   const timelineSlots        = document.querySelectorAll(".timeline-slot");
   const timelineNoteEl       = document.getElementById("timeline-selection-note");
+// Radial navigation
+const dock = document.getElementById("dock");
+const mainDockButton = document.getElementById("main");
+const dockButtons = document.querySelectorAll(".dock-btn");
 
-  const navDrawer            = document.getElementById("nav-drawer");
-  const navDragHandle        = document.getElementById("nav-drag-handle");
-  const circularDock         = document.getElementById("circular-dock");
-  const dockButtons          = document.querySelectorAll(".dock-btn");
+// Scroll container
+const contentStage = document.getElementById("content-stage");
   // Smart Map references
 const smartMapOverlay = document.getElementById("smart-map-overlay");
 const closeSmartMapBtn = document.getElementById("close-smart-map");
@@ -620,222 +622,208 @@ if (time === recommendedWindowTime) {
     });
   });
 
-  // ── 7. Hidden Draggable Bottom Navigation ─────────────
-  let isDockExpanded      = false;
-  let isDraggingDock      = false;
-  let activePointerId     = null;
-  let dragStartY          = 0;
-  let dragStartX          = 0;
-  let dragStartProgress   = 0;
-  let currentDragProgress = 0;
-  let didDragMove         = false;
+  // ── 7. RADIAL BOTTOM NAVIGATION ─────────────────
 
-  function getDockTravel() {
-    if (!circularDock) return 92;
-    return Math.max(76, circularDock.offsetHeight + 16);
-  }
+let isDockOpen = false;
 
-  function applyDrawerProgress(progress, animate = false) {
-    if (!navDrawer) return;
-    const clamped  = Math.max(0, Math.min(1, progress));
-    const travel   = getDockTravel();
-    const offsetPx = (1 - clamped) * travel;
-    currentDragProgress = clamped;
+function setDockOpen(open) {
 
-    if (animate && hasGsap) {
-      window.gsap.to(navDrawer, {
-        "--drawer-offset": `${offsetPx}px`,
-        "--dock-progress": clamped,
-        duration: 0.36,
-        ease: "power3.out"
-      });
-    } else {
-      navDrawer.style.setProperty("--drawer-offset", `${offsetPx}px`);
-      navDrawer.style.setProperty("--dock-progress", `${clamped}`);
-    }
-  }
+    isDockOpen = open;
 
-  function setDockExpanded(expanded, animate = true) {
-    isDockExpanded = expanded;
-    if (!navDrawer || !navDragHandle || !circularDock) return;
+    dock?.classList.toggle("open", open);
 
-    navDrawer.setAttribute("data-expanded", String(expanded));
-    navDragHandle.setAttribute("aria-expanded", String(expanded));
-    navDragHandle.setAttribute(
-      "aria-label",
-      expanded ? "Pull down or tap to hide navigation" : "Pull up or tap to open navigation"
+    mainDockButton?.setAttribute(
+        "aria-expanded",
+        String(open)
     );
-    circularDock.setAttribute("aria-hidden", String(!expanded));
 
-    dockButtons.forEach(btn => {
-      btn.setAttribute("tabindex", expanded ? "0" : "-1");
+    mainDockButton?.setAttribute(
+        "aria-label",
+        open ? "Close navigation" : "Open navigation"
+    );
+
+    dockButtons.forEach(button => {
+        button.setAttribute("tabindex", open ? "0" : "-1");
     });
+}
 
-    applyDrawerProgress(expanded ? 1 : 0, animate);
-  }
 
-  navDragHandle?.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    isDraggingDock      = true;
-    activePointerId     = e.pointerId;
-    dragStartY          = e.clientY;
-    dragStartX          = e.clientX;
-    dragStartProgress   = isDockExpanded ? 1 : 0;
-    currentDragProgress = dragStartProgress;
-    didDragMove         = false;
+// Main button: open / close
+mainDockButton?.addEventListener("click", () => {
 
-    navDrawer?.classList.add("is-dragging");
-    if (hasGsap && navDrawer) window.gsap.killTweensOf(navDrawer);
-    if (typeof navDragHandle.setPointerCapture === "function") {
-      navDragHandle.setPointerCapture(e.pointerId);
-    }
-  });
+    dock.classList.remove("hide");
 
-  navDragHandle?.addEventListener("pointermove", (e) => {
-    if (!isDraggingDock || e.pointerId !== activePointerId) return;
-    const dY = e.clientY - dragStartY;
-    const dX = e.clientX - dragStartX;
-
-    if (Math.abs(dY) > 5 || Math.abs(dX) > 5) didDragMove = true;
-    if (didDragMove) e.preventDefault();
-
-    const travel      = getDockTravel();
-    const nextProgress = dragStartProgress + (-dY / travel);
-    applyDrawerProgress(nextProgress, false);
-  });
-
-  function finishDockPointer(e) {
-    if (!isDraggingDock || e.pointerId !== activePointerId) return;
-    isDraggingDock  = false;
-    activePointerId = null;
-    navDrawer?.classList.remove("is-dragging");
-
-    try { navDragHandle?.releasePointerCapture(e.pointerId); } catch (_) {}
-
-    if (!didDragMove) {
-      setDockExpanded(!isDockExpanded, true);
-      return;
-    }
-
-    const dY = e.clientY - dragStartY;
-    let shouldExpand = currentDragProgress >= 0.4;
-    if (!isDockExpanded && dY < -24) shouldExpand = true;
-    else if (isDockExpanded && dY > 24) shouldExpand = false;
-
-    setDockExpanded(shouldExpand, true);
-  }
-
-  navDragHandle?.addEventListener("pointerup",     finishDockPointer);
-  navDragHandle?.addEventListener("pointercancel", finishDockPointer);
-
-  navDragHandle?.addEventListener("click", (e) => {
-    if (e.detail === 0) setDockExpanded(!isDockExpanded, true);
-  });
-
-  navDragHandle?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setDockExpanded(!isDockExpanded, true);
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-
-    if (e.key === "Escape") {
-
-        if (smartMapOverlay && !smartMapOverlay.hidden) {
-            closeSmartMap();
-            return;
-        }
-
-        if (isDockExpanded) {
-            setDockExpanded(false, true);
-        }
-    }
+    setDockOpen(!isDockOpen);
 
 });
 
-  window.addEventListener("resize", () => {
-    if (!isDraggingDock) applyDrawerProgress(isDockExpanded ? 1 : 0, false);
-  });
-// ── SMART MAP OVERLAY ─────────────────────────
+
+// ── SMART MAP ─────────────────────────
 
 function openSmartMap() {
+
     if (!smartMapOverlay) return;
 
     closeAllPopovers();
 
+    setDockOpen(false);
+
     smartMapOverlay.hidden = false;
+
     document.body.classList.add("smart-map-active");
 
     requestAnimationFrame(() => {
+
         smartMapOverlay.classList.add("is-open");
 
-        // Initialize interactive map
         initializeSmartMap();
+
     });
 
     setActiveNav("map");
 }
 
+
 function closeSmartMap() {
+
     if (!smartMapOverlay || smartMapOverlay.hidden) return;
 
     smartMapOverlay.classList.remove("is-open");
+
     document.body.classList.remove("smart-map-active");
 
     setTimeout(() => {
+
         smartMapOverlay.hidden = true;
+
     }, 350);
 
     setActiveNav("home");
 }
 
+
 closeSmartMapBtn?.addEventListener("click", closeSmartMap);
 
-  // ── 8. Dock Navigation ────────────────────────────────
-  function setActiveNav(navKey) {
-    dockButtons.forEach(btn => {
-      const isMatch = btn.getAttribute("data-nav") === navKey;
-      btn.classList.toggle("is-active", isMatch && !btn.classList.contains("dock-btn--center"));
-      if (isMatch) {
-        btn.setAttribute("aria-current", "page");
-      } else {
-        btn.removeAttribute("aria-current");
-      }
+
+// ── ACTIVE NAVIGATION ─────────────────
+
+function setActiveNav(navKey) {
+
+    dockButtons.forEach(button => {
+
+        const isMatch = button.dataset.nav === navKey;
+
+        button.classList.toggle("is-active", isMatch);
+
+        if (isMatch) {
+            button.setAttribute("aria-current", "page");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+
     });
-  }
 
-dockButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
+}
 
-        const navKey = btn.getAttribute("data-nav");
+
+// ── NAV BUTTON ACTIONS ─────────────────
+
+dockButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const navKey = button.dataset.nav;
 
         if (!navKey) return;
 
-        // Smart Map
+        setDockOpen(false);
+
+        // SMART MAP
         if (navKey === "map") {
+
             openSmartMap();
+
             return;
         }
 
-        // Normal dashboard navigation
+        // Other navigation
         closeSmartMap();
 
         setActiveNav(navKey);
 
         const navToTab = {
             home: "aqi",
-            routine: "advice",
             explore: "advice"
         };
 
         if (navToTab[navKey]) {
+
             switchTab(navToTab[navKey]);
+
         }
+
+        // PROFILE
+        if (navKey === "profile") {
+
+            togglePopover(profileAvatarBtn, profilePopover);
+
+        }
+
     });
+
 });
-  profileAvatarBtn?.addEventListener("click", () => setActiveNav("profile"));
+
+
+// ── SCROLL: HIDE DOWN / SHOW UP ─────────────
+
+let lastScrollPosition = 0;
+
+contentStage?.addEventListener("scroll", () => {
+
+    const currentPosition = contentStage.scrollTop;
+
+    const difference = currentPosition - lastScrollPosition;
+
+    if (Math.abs(difference) < 6) return;
+
+    if (difference > 0 && currentPosition > 20) {
+
+        dock.classList.add("hide");
+
+        setDockOpen(false);
+
+    } else {
+
+        dock.classList.remove("hide");
+
+    }
+
+    lastScrollPosition = currentPosition;
+
+}, { passive: true });
+
+
+// ── ESCAPE KEY ─────────────────────────────
+
+document.addEventListener("keydown", (e) => {
+
+    if (e.key !== "Escape") return;
+
+    if (smartMapOverlay && !smartMapOverlay.hidden) {
+
+        closeSmartMap();
+
+        return;
+
+    }
+
+    if (isDockOpen) {
+
+        setDockOpen(false);
+
+    }
+
+});
 
   // ── 9. Initialise ─────────────────────────────────────
   if (progressRing) {

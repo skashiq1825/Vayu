@@ -234,9 +234,7 @@
                 stroke-width="6" stroke-linecap="round" transform="rotate(-90 130 130)" />
 
               <!-- Needle line -->
-              <line id="gauge-needle" x1="130" y1="130" x2="130" y2="22" stroke="#344945" stroke-width="1.5"
-                stroke-linecap="round" stroke-opacity="0.5" />
-              <circle cx="130" cy="130" r="4" fill="#344945" fill-opacity="0.4" />
+              
             </svg>
 
             <!-- Center content -->
@@ -373,88 +371,105 @@
   <!-- ═══════════════════════════════════════
        DRAGGABLE BOTTOM NAV (preserved)
   ═══════════════════════════════════════ -->
-  <nav id="nav-drawer" class="nav-drawer" aria-label="Main navigation" data-expanded="false"
-    style="--drawer-offset:92px;--dock-progress:0;">
+  <!-- RADIAL BOTTOM NAVIGATION -->
+<nav class="dock" id="dock" aria-label="Main navigation">
 
-    <!-- Drag handle pill -->
-    <div id="nav-drag-handle" class="nav-drag-handle" role="button" tabindex="0" aria-expanded="false"
-      aria-label="Pull up or tap to open navigation" style="touch-action:none;">
-      <span class="handle-bar" aria-hidden="true"></span>
-      <span class="handle-arrow" aria-hidden="true" id="handle-arrow">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-          stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="18 15 12 9 6 15" />
-        </svg>
-      </span>
+    <div class="hub">
+
+        <div class="bg"></div>
+
+        <!-- HOME -->
+        <button class="item dock-btn is-active"
+            style="--x:-88px;--y:-30px"
+            data-nav="home"
+            data-target="yu-screen"
+            aria-label="Home"
+            aria-current="page"
+            tabindex="-1">
+
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </button>
+
+        <!-- SMART MAP -->
+        <button class="item dock-btn"
+            style="--x:-46px;--y:-78px"
+            data-nav="map"
+            aria-label="Smart Map"
+            tabindex="-1">
+
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/>
+                <path d="M9 3v15"/>
+                <path d="M15 6v15"/>
+                <circle cx="12" cy="11" r="2"/>
+            </svg>
+        </button>
+
+        <!-- EXPLORE -->
+        <button class="item dock-btn"
+            style="--x:46px;--y:-78px"
+            data-nav="explore"
+            aria-label="Explore"
+            tabindex="-1">
+
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+        </button>
+
+        <!-- PROFILE -->
+        <button class="item dock-btn"
+            style="--x:88px;--y:-30px"
+            data-nav="profile"
+            aria-label="Profile"
+            tabindex="-1">
+
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+        </button>
+
+        <!-- MAIN TOGGLE -->
+        <button class="main" id="main"
+            aria-label="Open navigation"
+            aria-expanded="false">
+
+            <!-- Menu icon -->
+            <svg class="w" width="25" height="25"
+                viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <path d="M4 7h16"/>
+                <path d="M4 12h16"/>
+                <path d="M4 17h16"/>
+            </svg>
+
+            <!-- Close icon -->
+            <svg class="x" width="25" height="25"
+                viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <path d="M18 6L6 18"/>
+                <path d="M6 6l12 12"/>
+            </svg>
+
+        </button>
+
     </div>
-
-    <!-- Circular dock buttons -->
-    <div id="circular-dock" class="circular-dock" aria-hidden="true">
-      <button class="dock-btn is-active" data-nav="home" data-target="yu-screen" tabindex="-1" aria-label="Home"
-        aria-current="page">
-        <span class="dock-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <polyline points="9 22 9 12 15 12 15 22" />
-          </svg>
-        </span>
-        <span class="dock-label">Home</span>
-      </button>
-
-   <button class="dock-btn" data-nav="map" tabindex="-1" aria-label="Smart Map">
-
-    <span class="dock-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-
-            <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
-            <path d="M9 3v15" />
-            <path d="M15 6v15" />
-            <circle cx="12" cy="11" r="2" />
-        </svg>
-    </span>
-
-    <span class="dock-label">Smart Map</span>
-
-</button>
-
-      <button class="dock-btn dock-btn--center" data-nav="ask-yu" tabindex="-1" aria-label="Ask YU">
-        <span class="dock-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.59 4.59A2 2 0 1 1 11 8H2" />
-            <path d="M12.59 19.41A2 2 0 1 0 14 16H2" />
-            <path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2" />
-          </svg>
-        </span>
-        <span class="dock-label">Ask YU</span>
-      </button>
-
-      <button class="dock-btn" data-nav="explore" tabindex="-1" aria-label="Explore">
-        <span class="dock-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </span>
-        <span class="dock-label">Explore</span>
-      </button>
-
-      <button class="dock-btn" data-nav="profile" tabindex="-1" aria-label="Profile">
-        <span class="dock-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-        </span>
-        <span class="dock-label">Profile</span>
-      </button>
-    </div>
-  </nav>
+</nav>
   <!-- SMART MAP OVERLAY -->
 <!-- SMART MAP OVERLAY -->
 <section id="smart-map-overlay" class="smart-map-overlay" hidden>
