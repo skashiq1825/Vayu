@@ -676,6 +676,40 @@
     </section>
 
 </section>
+<!-- VAYU AI CHATBOT -->
+<button id="vayu-chat-toggle" class="vayu-chat-toggle" aria-label="Open VAYU assistant">
+    <span>✦</span>
+</button>
+
+<div class="vayu-chat" id="vayu-chat">
+    <div class="vayu-chat-header">
+        <div>
+            <span class="vayu-chat-status">● VAYU ASSISTANT</span>
+            <h3>Your Air Companion</h3>
+        </div>
+        <button id="vayu-chat-close">×</button>
+    </div>
+
+    <div class="vayu-chat-messages" id="vayu-chat-messages">
+        <div class="bot-message">
+            Hey! I'm VAYU. 🌿<br>
+            Ask me about your air quality, pollution or health precautions.
+        </div>
+    </div>
+
+    <div class="vayu-quick-prompts">
+        <button data-prompt="How is my air quality?">My AQI</button>
+        <button data-prompt="Should I go outside?">Go outside?</button>
+        <button data-prompt="How can I protect myself?">Health tips</button>
+    </div>
+
+    <form id="vayu-chat-form">
+        <input id="vayu-chat-input" placeholder="Ask VAYU anything..." autocomplete="off">
+        <button type="submit">➤</button>
+    </form>
+</div>
+
+<script src="chatbot.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
   <script type="module" src="dashboard.js"></script>
