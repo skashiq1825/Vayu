@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>YU — Air Quality Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link
+  rel="stylesheet"
+  href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css"
+/>
+</head>
+
+<body>
+  <!-- Ambient Background Orbs -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <span class="ambient-orb orb-sky"></span>
+    <span class="ambient-orb orb-honeydew"></span>
+    <span class="ambient-orb orb-stone"></span>
+  </div>
+
+  <!-- Main App Shell — single screen, no overflow -->
+  <div class="yu-screen" id="yu-screen">
+
+    <!-- ═══════════════════════════════════════
+         HEADER
+    ═══════════════════════════════════════ -->
+    <header class="dash-header">
+      <div class="header-left">
+        <div class="popover-anchor">
+          <button type="button" id="btn-location" class="hdr-pill" aria-haspopup="true" aria-expanded="false"
+            aria-controls="location-popover">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span id="current-location-label">My Location</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          <div id="location-popover" class="glass-popover" role="dialog" aria-label="Select location" hidden>
+            <p class="popover-label">Choose location</p>
+            <ul class="popover-list" role="listbox">
+              <li><button class="popover-option" role="option" data-value="Current location">📍 Current
+                  location</button></li>
+              <li><button class="popover-option" role="option" data-value="Mumbai">🏙 Mumbai</button></li>
+              <li><button class="popover-option" role="option" data-value="Delhi">🌆 Delhi</button></li>
+              <li><button class="popover-option" role="option" data-value="Bangalore">🌿 Bangalore</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Location -->
+
+
+        <!-- Notifications -->
+        <div class="popover-anchor">
+          <button type="button" id="btn-notifications" class="hdr-icon-btn" aria-label="Notifications"
+            aria-haspopup="true" aria-expanded="false" aria-controls="notifications-popover">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <div id="notifications-popover" class="glass-popover notifications-popover" role="dialog"
+            aria-label="Notifications" hidden>
+            <p class="popover-label">Notifications</p>
+            <ul class="notif-list">
+              <li class="notif-item">
+                <span class="notif-icon">🌬️</span>
+                <span class="notif-text">AQI data will update when API is connected.</span>
+              </li>
+              <li class="notif-item">
+                <span class="notif-icon">💡</span>
+                <span class="notif-text">Smart Window advice ready for today.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Profile avatar -->
+        <!-- Profile avatar -->
+        <div class="popover-anchor">
+          <button type="button" id="btn-profile" class="avatar-btn" aria-label="Profile" aria-haspopup="true"
+            aria-expanded="false" aria-controls="profile-popover">
+            <span class="avatar-initials"></span>
+          </button>
+
+          <div id="profile-popover" class="glass-popover profile-popover" role="dialog" aria-label="Profile options"
+            hidden>
+            <button type="button" id="btn-logout" class="logout-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════
+         GREEN ZONE — Fixed top metrics strip
+    ═══════════════════════════════════════ -->
+    <div class="metrics-strip">
+      <div class="metric-col">
+        <span class="metric-label">
+          <h3>PM2.5</h3>
+        </span>
+        <span class="metric-value" id="m-pm25">--</span>
+        <span class="metric-unit">µg/m³</span>
+      </div>
+
+      <div class="metric-col">
+        <span class="metric-label">
+          <h3>PM10</h3>
+        </span>
+        <span class="metric-value" id="m-pm10">--</span>
+        <span class="metric-unit">µg/m³</span>
+      </div>
+
+      <div class="metric-col">
+        <span class="metric-label">
+          <h3>Temperature</h3>
+        </span>
+        <span class="metric-value" id="m-temp">--</span>
+        <span class="metric-unit">°C</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         ORANGE ZONE — Curved Arc Selector
+    ═══════════════════════════════════════ -->
+    <div class="curved-selector-wrap">
+      <div class="arc" id="arc" role="tablist" aria-label="Dashboard sections">
+        <button class="seg" role="tab" aria-selected="false" data-i="0" data-tab="smart-window"
+          id="tab-btn-smart-window" aria-controls="panel-smart-window" aria-label="Smart Window" title="Smart Window">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M3 9h18M9 21V9" />
+          </svg>
+        </button>
+
+        <button class="seg is-active" role="tab" aria-selected="true" data-i="1" data-tab="aqi" id="tab-btn-aqi"
+          aria-controls="panel-aqi" aria-label="AQI" title="AQI">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+        </button>
+
+        <button class="seg" role="tab" aria-selected="false" data-i="2" data-tab="advice" id="tab-btn-advice"
+          aria-controls="panel-advice" aria-label="Today's Advice" title="Today's Advice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         RED ZONE — Dynamic content stage
+    ═══════════════════════════════════════ -->
+    <div class="content-stage" id="content-stage">
+
+      <!-- ── TAB 1: AQI ── -->
+      <div class="content-panel is-active" id="panel-aqi" role="tabpanel" aria-labelledby="tab-btn-aqi">
+        <div class="aqi-panel">
+
+          <!-- Live Data Status -->
+          <div class="mode-row">
+            <span id="data-state-badge" class="state-badge">Live Data</span>
+          </div>
+
+          <!-- Circular AQI Gauge -->
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 260 260" aria-hidden="true">
+              <defs>
+                <radialGradient id="gaugeGradFill" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#E4E3BC" stop-opacity="0.6" />
+                  <stop offset="70%" stop-color="#D5E3E8" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#F7F5F1" stop-opacity="0.1" />
+                </radialGradient>
+                <radialGradient id="gaugeGlowGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#344945" stop-opacity="0" />
+                  <stop offset="80%" stop-color="#344945" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#344945" stop-opacity="0.18" />
+                </radialGradient>
+                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#344945" />
+                  <stop offset="100%" stop-color="#D5E3E8" />
+                </linearGradient>
+              </defs>
+
+              <!-- Outer ambient glow ring -->
+              <circle cx="130" cy="130" r="122" fill="none" stroke="#344945" stroke-width="1" stroke-opacity="0.08" />
+
+              <!-- Dotted border -->
+              <circle cx="130" cy="130" r="118" fill="none" stroke="#344945" stroke-width="1" stroke-dasharray="3 7"
+                stroke-opacity="0.25" stroke-linecap="round" />
+
+              <!-- Glass fill -->
+              <circle cx="130" cy="130" r="112" fill="url(#gaugeGradFill)" />
+              <circle cx="130" cy="130" r="112" fill="url(#gaugeGlowGrad)" />
+
+              <!-- Track ring -->
+              <circle cx="130" cy="130" r="116" fill="none" stroke="#E0DCD1" stroke-width="6" stroke-opacity="0.6"
+                stroke-linecap="round" />
+
+              <!-- Progress ring -->
+              <circle id="aqi-progress-ring" cx="130" cy="130" r="116" fill="none" stroke="url(#ringGradient)"
+                stroke-width="6" stroke-linecap="round" transform="rotate(-90 130 130)" />
+
+              <!-- Needle line -->
+              <line id="gauge-needle" x1="130" y1="130" x2="130" y2="22" stroke="#344945" stroke-width="1.5"
+                stroke-linecap="round" stroke-opacity="0.5" />
+              <circle cx="130" cy="130" r="4" fill="#344945" fill-opacity="0.4" />
+            </svg>
+
+            <!-- Center content -->
+            <div class="gauge-center">
+              <span class="gauge-location" id="gauge-location-text">My Location</span>
+              <span class="aqi-value" id="aqi-value">--</span>
+              <span class="aqi-status" id="aqi-status">Awaiting data</span>
+              <span class="aqi-updated" id="gauge-updated-text">Not yet updated</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB 2: Smart Window ── -->
+      <div class="content-panel" id="panel-smart-window" role="tabpanel" aria-labelledby="tab-btn-smart-window" hidden>
+        <div class="sw-panel">
+          <div class="panel-heading">
+            <h2 class="panel-title">Smart Window</h2>
+            <p class="panel-sub">Best times to open your windows today</p>
+          </div>
+
+          <div class="timeline-track" id="timeline-track">
+            <button class="timeline-slot" data-slot="06:00" data-quality="good">
+              <span class="slot-time">06:00</span>
+              <span class="slot-bar"><span class="slot-fill" style="height:40%"></span></span>
+              <span class="slot-tag good-tag">Good</span>
+            </button>
+            <button class="timeline-slot" data-slot="09:00" data-quality="moderate">
+              <span class="slot-time">09:00</span>
+              <span class="slot-bar"><span class="slot-fill" style="height:65%"></span></span>
+              <span class="slot-tag mod-tag">Moderate</span>
+            </button>
+            <button class="timeline-slot is-recommended" data-slot="12:00" data-quality="best">
+              <span class="slot-time">12:00</span>
+              <span class="slot-bar"><span class="slot-fill" style="height:25%"></span></span>
+              <span class="slot-tag best-tag">Best ✦</span>
+            </button>
+            <button class="timeline-slot" data-slot="15:00" data-quality="moderate">
+              <span class="slot-time">15:00</span>
+              <span class="slot-bar"><span class="slot-fill" style="height:58%"></span></span>
+              <span class="slot-tag mod-tag">Moderate</span>
+            </button>
+            <button class="timeline-slot" data-slot="18:00" data-quality="poor">
+              <span class="slot-time">18:00</span>
+              <span class="slot-bar"><span class="slot-fill" style="height:82%"></span></span>
+              <span class="slot-tag poor-tag">Poor</span>
+            </button>
+            <button class="timeline-slot" data-slot="21:00" data-quality="good">
+              <span class="slot-time">21:00</span>
+              <span class="slot-bar"><span class="slot-fill" style="height:38%"></span></span>
+              <span class="slot-tag good-tag">Good</span>
+            </button>
+          </div>
+
+          <div class="timeline-note glass-card" id="timeline-selection-note" aria-live="polite">
+            <span class="note-icon">🕐</span>
+            <p class="note-text">Tap a time slot to see the recommendation. Data updates when Open-Meteo API is
+              connected.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB 3: Today's Advice ── -->
+      <div class="content-panel" id="panel-advice" role="tabpanel" aria-labelledby="tab-btn-advice" hidden>
+        <div class="advice-panel">
+          <div class="panel-heading">
+            <h2 class="panel-title">Today's Advice</h2>
+            <p class="panel-sub">Personalised air quality guidance</p>
+          </div>
+
+          <div class="advice-cards">
+            <div class="advice-card glass-card">
+              <div class="advice-icon-wrap advice-icon--morning">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                </svg>
+              </div>
+              <div class="advice-body">
+                <h3 class="advice-title">Morning Routine</h3>
+                <p class="advice-text">Consider exercising indoors during peak traffic hours. Outdoor air quality data
+                  will refine this advice.</p>
+                <span class="advice-pill">Placeholder</span>
+              </div>
+            </div>
+
+            <div class="advice-card glass-card">
+              <div class="advice-icon-wrap advice-icon--mask">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8a9 9 0 0 1 16 0" />
+                  <path d="M4 8c0 6 2 10 8 10s8-4 8-10" />
+                  <path d="M10 8v6m4-6v6" />
+                </svg>
+              </div>
+              <div class="advice-body">
+                <h3 class="advice-title">Mask Advisory</h3>
+                <p class="advice-text">Wear a mask if AQI exceeds 100 outdoors. YU will notify you when thresholds are
+                  breached.</p>
+                <span class="advice-pill">Placeholder</span>
+              </div>
+            </div>
+
+            <div class="advice-card glass-card">
+              <div class="advice-icon-wrap advice-icon--window">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div class="advice-body">
+                <h3 class="advice-title">Sensitive Groups</h3>
+                <p class="advice-text">Children and elderly should limit outdoor exposure when AQI is above 50. Live
+                  data coming soon.</p>
+                <span class="advice-pill">Placeholder</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-stage -->
+  </div><!-- /yu-screen -->
+
+  <!-- ═══════════════════════════════════════
+       DRAGGABLE BOTTOM NAV (preserved)
+  ═══════════════════════════════════════ -->
+  <nav id="nav-drawer" class="nav-drawer" aria-label="Main navigation" data-expanded="false"
+    style="--drawer-offset:92px;--dock-progress:0;">
+
+    <!-- Drag handle pill -->
+    <div id="nav-drag-handle" class="nav-drag-handle" role="button" tabindex="0" aria-expanded="false"
+      aria-label="Pull up or tap to open navigation" style="touch-action:none;">
+      <span class="handle-bar" aria-hidden="true"></span>
+      <span class="handle-arrow" aria-hidden="true" id="handle-arrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 15 12 9 6 15" />
+        </svg>
+      </span>
+    </div>
+
+    <!-- Circular dock buttons -->
+    <div id="circular-dock" class="circular-dock" aria-hidden="true">
+      <button class="dock-btn is-active" data-nav="home" data-target="yu-screen" tabindex="-1" aria-label="Home"
+        aria-current="page">
+        <span class="dock-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+        </span>
+        <span class="dock-label">Home</span>
+      </button>
+
+   <button class="dock-btn" data-nav="map" tabindex="-1" aria-label="Smart Map">
+
+    <span class="dock-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+
+            <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
+            <path d="M9 3v15" />
+            <path d="M15 6v15" />
+            <circle cx="12" cy="11" r="2" />
+        </svg>
+    </span>
+
+    <span class="dock-label">Smart Map</span>
+
+</button>
+
+      <button class="dock-btn dock-btn--center" data-nav="ask-yu" tabindex="-1" aria-label="Ask YU">
+        <span class="dock-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.59 4.59A2 2 0 1 1 11 8H2" />
+            <path d="M12.59 19.41A2 2 0 1 0 14 16H2" />
+            <path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2" />
+          </svg>
+        </span>
+        <span class="dock-label">Ask YU</span>
+      </button>
+
+      <button class="dock-btn" data-nav="explore" tabindex="-1" aria-label="Explore">
+        <span class="dock-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <span class="dock-label">Explore</span>
+      </button>
+
+      <button class="dock-btn" data-nav="profile" tabindex="-1" aria-label="Profile">
+        <span class="dock-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </span>
+        <span class="dock-label">Profile</span>
+      </button>
+    </div>
+  </nav>
+  <!-- SMART MAP OVERLAY -->
+<!-- SMART MAP OVERLAY -->
+<section id="smart-map-overlay" class="smart-map-overlay" hidden>
+
+    <header class="smart-map-header">
+        <div>
+            <span class="smart-map-eyebrow">VAYU / EXPLORE</span>
+            <h2>Smart Map</h2>
+            <p>Explore the air around you.</p>
+        </div>
+
+        <button
+            id="close-smart-map"
+            class="smart-map-close"
+            aria-label="Close Smart Map"
+            type="button"
+        >
+            &times;
+        </button>
+    </header>
+
+    <!-- MAP -->
+    <div class="smart-map-content">
+
+        <div id="vayu-map"></div>
+
+        <div id="map-loading" class="map-loading">
+            Loading your map...
+        </div>
+
+        <div id="map-error" class="map-error" hidden>
+            Unable to load the map. Please try again.
+        </div>
+
+    </div>
+
+    <!-- ROUTE PLANNER DRAWER -->
+    <section id="route-drawer" class="route-drawer">
+
+        <!-- DRAG HANDLE -->
+        <div id="route-drag-handle" class="route-drag-handle">
+
+            <span class="route-handle-bar"></span>
+
+            <div class="route-handle-heading">
+                <span>Plan your route</span>
+
+                <svg id="route-drawer-arrow"
+                    width="18" height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M18 15l-6-6-6 6"/>
+                </svg>
+            </div>
+
+        </div>
+
+        <!-- DRAWER CONTENT -->
+        <div class="route-drawer-body">
+
+            <div class="route-heading">
+                <span class="route-eyebrow">YOUR JOURNEY</span>
+                <h3>Where are you going?</h3>
+                <p>Choose your starting point and destination.</p>
+            </div>
+
+            <!-- FROM -->
+            <div class="route-input-group">
+
+                <div class="route-input-icon from-icon"></div>
+
+                <div class="route-input-content">
+
+                    <label for="route-from">FROM</label>
+
+                    <input
+                        type="text"
+                        id="route-from"
+                        placeholder="Current location"
+                        autocomplete="off"
+                    >
+
+                </div>
+
+                <button
+                    type="button"
+                    id="use-current-location"
+                    class="current-location-btn"
+                    title="Use current location"
+                >
+                    <svg width="18" height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+                        <circle cx="12" cy="12" r="8"/>
+                        <circle cx="12" cy="12" r="2"/>
+                        <path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>
+                    </svg>
+                </button>
+
+            </div>
+
+            <!-- TO -->
+            <div class="route-input-group">
+
+                <div class="route-input-icon to-icon"></div>
+
+                <div class="route-input-content">
+
+                    <label for="route-to">TO</label>
+
+                    <input
+                        type="text"
+                        id="route-to"
+                        placeholder="Where do you want to go?"
+                        autocomplete="off"
+                    >
+
+                </div>
+
+            </div>
+
+            <!-- STATUS -->
+            <p id="route-status" class="route-status">
+                Your current location will be used automatically.
+            </p>
+
+            <!-- GO BUTTON -->
+            <button id="route-go-btn" class="route-go-btn" type="button">
+
+                <span>GO</span>
+
+                <svg width="19" height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                </svg>
+
+            </button>
+
+        </div>
+
+    </section>
+
+</section>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script type="module" src="dashboard.js"></script>
+</body>
+
+</html>

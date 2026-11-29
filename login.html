@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vayu-Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+    <main id="main" class="auth-shell">
+        <div class="auth-card-frame" data-active-view="welcome">
+            <!-- Upper / Side Atmospheric Air-Quality Illustration -->
+            <section class="visual-stage" aria-hidden="true">
+              
+
+            </section>
+
+            <!-- Lower / Side Rounded Content Sheet -->
+            <section class="content-sheet" aria-label="Authentication">
+                <div class="sheet-top-bar">
+                    <button type="button" id="btn-back" class="back-btn" aria-label="Back to welcome screen" hidden>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                        <span>Back</span>
+                    </button>
+
+                    <div class="sheet-handle" aria-hidden="true">
+                        <span class="handle-pill active"></span>
+                        <span class="handle-dot"></span>
+                        <span class="handle-dot"></span>
+                    </div>
+
+                    <span class="sheet-brand" aria-hidden="true">YU</span>
+                </div>
+
+                <div class="views-viewport">
+                    <!-- VIEW 1: WELCOME SCREEN -->
+                    <article id="view-welcome" class="auth-view is-active" data-view="welcome" aria-hidden="false">
+                        <div class="welcome-body">
+                            <div class="brand-badge">
+                                <span class="brand-wordmark">VAYU</span>
+                                <span class="brand-tagline">AI Air Quality Assistant</span>
+                            </div>
+
+                            <h1 class="welcome-heading">Your Air.<br>Your Awareness.</h1>
+
+                            <p class="welcome-description">
+                                Understand the air around you, make smarter daily choices, and breathe better.
+                            </p>
+
+                            <div class="welcome-actions">
+                                <button type="button" id="btn-open-signup" class="btn btn-primary">
+                                    Create an Account
+                                </button>
+
+                                <button type="button" class="btn btn-google" data-google-action="welcome">
+                                    <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24"
+                                        aria-hidden="true">
+                                        <path fill="#4285F4"
+                                            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                                        <path fill="#34A853"
+                                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                                        <path fill="#FBBC05"
+                                            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                                        <path fill="#EA4335"
+                                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                                    </svg>
+                                    <span>Continue with Google</span>
+                                </button>
+                            </div>
+
+                            <p id="welcome-status" class="form-status" role="status" aria-live="polite" hidden></p>
+                        </div>
+
+                        <p class="view-footer-prompt">
+                            Already have an account?
+                            <button type="button" id="btn-welcome-login" class="text-link">Log In</button>
+                        </p>
+                    </article>
+
+                    <!-- VIEW 2: SIGN UP SCREEN -->
+                    <article id="view-signup" class="auth-view" data-view="signup" aria-hidden="true" hidden>
+                        <div class="form-header">
+                            <h2 class="form-title">Create Account</h2>
+                            <p class="form-subtitle">Join YU for personalized daily air insights.</p>
+                        </div>
+
+                        <form id="signup-form" class="auth-form" novalidate>
+                            <div class="field-group">
+                                <label class="field-label" for="signup-name">Full Name</label>
+                                <div class="input-wrap">
+                                    <input id="signup-name" name="fullName" type="text" class="field-input"
+                                        placeholder="Aarav Mehta" autocomplete="name" required>
+                                </div>
+                                <p id="signup-name-error" class="field-error" role="alert"></p>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="signup-email">Email Address</label>
+                                <div class="input-wrap">
+                                    <input id="signup-email" name="email" type="email" class="field-input"
+                                        placeholder="you@example.com" autocomplete="email" required>
+                                </div>
+                                <p id="signup-email-error" class="field-error" role="alert"></p>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="signup-password">Password</label>
+                                <div class="input-wrap has-toggle">
+                                    <input id="signup-password" name="password" type="password" class="field-input"
+                                        placeholder="At least 6 characters" autocomplete="new-password" required>
+                                    <button type="button" class="toggle-password"
+                                        aria-label="Show password" aria-pressed="false"
+                                        data-target="signup-password">
+                                        <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                        <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path
+                                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                            <line x1="1" y1="1" x2="23" y2="23" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p id="signup-password-error" class="field-error" role="alert"></p>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="signup-confirm-password">Confirm Password</label>
+                                <div class="input-wrap has-toggle">
+                                    <input id="signup-confirm-password" name="confirmPassword" type="password"
+                                        class="field-input" placeholder="Re-enter your password"
+                                        autocomplete="new-password" required>
+                                    <button type="button" class="toggle-password"
+                                        aria-label="Show confirm password" aria-pressed="false"
+                                        data-target="signup-confirm-password">
+                                        <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                        <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path
+                                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                            <line x1="1" y1="1" x2="23" y2="23" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p id="signup-confirm-password-error" class="field-error" role="alert"></p>
+                            </div>
+
+                            <p id="signup-status" class="form-status" role="status" aria-live="polite" hidden></p>
+
+                            <button type="submit" class="btn btn-primary">Create Account</button>
+                        </form>
+
+                        <div class="auth-divider" aria-hidden="true">
+                            <span>or</span>
+                        </div>
+
+                        <button type="button" class="btn btn-google" data-google-action="signup">
+                            <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#4285F4"
+                                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                                <path fill="#34A853"
+                                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                                <path fill="#FBBC05"
+                                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                                <path fill="#EA4335"
+                                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                            </svg>
+                            <span>Continue with Google</span>
+                        </button>
+
+                        <p class="view-footer-prompt">
+                            Already have an account?
+                            <button type="button" class="text-link" data-switch-view="login">Log In</button>
+                        </p>
+                    </article>
+
+                    <!-- VIEW 3: LOG IN SCREEN -->
+                    <article id="view-login" class="auth-view" data-view="login" aria-hidden="true" hidden>
+                        <div class="form-header">
+                            <h2 class="form-title">Welcome Back</h2>
+                            <p class="form-subtitle">Log in to monitor air quality around you.</p>
+                        </div>
+
+                        <form id="login-form" class="auth-form" novalidate>
+                            <div class="field-group">
+                                <label class="field-label" for="login-email">Email Address</label>
+                                <div class="input-wrap">
+                                    <input id="login-email" name="email" type="email" class="field-input"
+                                        placeholder="you@example.com" autocomplete="email" required>
+                                </div>
+                                <p id="login-email-error" class="field-error" role="alert"></p>
+                            </div>
+
+                            <div class="field-group">
+                                <label class="field-label" for="login-password">Password</label>
+                                <div class="input-wrap has-toggle">
+                                    <input id="login-password" name="password" type="password" class="field-input"
+                                        placeholder="Enter your password" autocomplete="current-password" required>
+                                    <button type="button" class="toggle-password"
+                                        aria-label="Show password" aria-pressed="false"
+                                        data-target="login-password">
+                                        <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                        <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path
+                                                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                            <line x1="1" y1="1" x2="23" y2="23" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p id="login-password-error" class="field-error" role="alert"></p>
+                            </div>
+
+                            <div class="form-utility-row">
+                                <button type="button" id="btn-forgot-password" class="forgot-link">
+                                    Forgot Password?
+                                </button>
+                            </div>
+
+                            <p id="login-status" class="form-status" role="status" aria-live="polite" hidden></p>
+
+                            <button type="submit" class="btn btn-primary">Log In</button>
+                        </form>
+
+                        <div class="auth-divider" aria-hidden="true">
+                            <span>or</span>
+                        </div>
+
+                        <button type="button" class="btn btn-google" data-google-action="login">
+                            <svg class="google-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#4285F4"
+                                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                                <path fill="#34A853"
+                                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                                <path fill="#FBBC05"
+                                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                                <path fill="#EA4335"
+                                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                            </svg>
+                            <span>Continue with Google</span>
+                        </button>
+
+                        <p class="view-footer-prompt">
+                            Don't have an account?
+                            <button type="button" class="text-link" data-switch-view="signup">Sign Up</button>
+                        </p>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <script  type="module" src="login.js"></script>
+</body>
+
+</html>

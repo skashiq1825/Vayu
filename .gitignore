@@ -1,0 +1,35 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Firebase private credentials
+serviceAccountKey.json
+*-adminsdk-*.json
+firebase-adminsdk-*.json
+
+# Private keys
+*.pem
+*.key
+*.p12
+
+# Logs
+*.log
+firebase-debug.log
+firestore-debug.log
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
