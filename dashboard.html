@@ -360,64 +360,97 @@
             <p class="panel-sub">Personalised air quality guidance</p>
           </div>
 
-          <div class="advice-cards">
-            <div class="advice-card glass-card">
-              <div class="advice-icon-wrap advice-icon--morning">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" />
-                  <line x1="21" y1="12" x2="23" y2="12" />
-                </svg>
-              </div>
-              <div class="advice-body">
-                <h3 class="advice-title">Morning Routine</h3>
-                <p class="advice-text">Consider exercising indoors during peak traffic hours. Outdoor air quality data
-                  will refine this advice.</p>
-                <span class="advice-pill">Placeholder</span>
-              </div>
-            </div>
+       <div class="advice-cards">
 
-            <div class="advice-card glass-card">
-              <div class="advice-icon-wrap advice-icon--mask">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 8a9 9 0 0 1 16 0" />
-                  <path d="M4 8c0 6 2 10 8 10s8-4 8-10" />
-                  <path d="M10 8v6m4-6v6" />
-                </svg>
-              </div>
-              <div class="advice-body">
-                <h3 class="advice-title">Mask Advisory</h3>
-                <p class="advice-text">Wear a mask if AQI exceeds 100 outdoors. YU will notify you when thresholds are
-                  breached.</p>
-                <span class="advice-pill">Placeholder</span>
-              </div>
-            </div>
+  <!-- OUTDOOR ACTIVITY -->
+  <div class="advice-card glass-card">
+    <div class="advice-icon-wrap advice-icon--morning">
+      <svg width="22" height="22" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+      </svg>
+    </div>
 
-            <div class="advice-card glass-card">
-              <div class="advice-icon-wrap advice-icon--window">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              </div>
-              <div class="advice-body">
-                <h3 class="advice-title">Sensitive Groups</h3>
-                <p class="advice-text">Children and elderly should limit outdoor exposure when AQI is above 50. Live
-                  data coming soon.</p>
-                <span class="advice-pill">Placeholder</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div class="advice-body">
+      <h3 class="advice-title" id="advice-outdoor-title">
+        Outdoor Activity
+      </h3>
+
+      <p class="advice-text" id="advice-outdoor-text">
+        Waiting for live air quality data...
+      </p>
+
+      <span class="advice-pill" id="advice-outdoor-status" data-level="waiting">
+        WAITING
+      </span>
+    </div>
+  </div>
+
+
+  <!-- PROTECTION ADVICE -->
+  <div class="advice-card glass-card">
+    <div class="advice-icon-wrap advice-icon--mask">
+      <svg width="22" height="22" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8a9 9 0 0 1 16 0"/>
+        <path d="M4 8c0 6 2 10 8 10s8-4 8-10"/>
+        <path d="M10 8v6m4-6v6"/>
+      </svg>
+    </div>
+
+    <div class="advice-body">
+      <h3 class="advice-title" id="advice-protection-title">
+        Protection Advice
+      </h3>
+
+      <p class="advice-text" id="advice-protection-text">
+        Your personal protection guidance will appear here.
+      </p>
+
+      <span class="advice-pill" id="advice-protection-status" data-level="waiting">
+        WAITING
+      </span>
+    </div>
+  </div>
+
+
+  <!-- SENSITIVE GROUPS -->
+  <div class="advice-card glass-card">
+    <div class="advice-icon-wrap advice-icon--window">
+      <svg width="22" height="22" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </div>
+
+    <div class="advice-body">
+      <h3 class="advice-title" id="advice-sensitive-title">
+        Sensitive Groups
+      </h3>
+
+      <p class="advice-text" id="advice-sensitive-text">
+        Guidance for children, elderly and sensitive individuals.
+      </p>
+
+      <span class="advice-pill" id="advice-sensitive-status" data-level="waiting">
+        WAITING
+      </span>
+    </div>
+  </div>
+
+</div>
       </div>
 
     </div><!-- /content-stage -->
@@ -468,19 +501,23 @@
         </button>
 
         <!-- EXPLORE -->
-        <button class="item dock-btn"
-            style="--x:46px;--y:-78px"
-            data-nav="explore"
-            aria-label="Explore"
-            tabindex="-1">
+       
+<button class="item dock-btn"
+        style="--x:46px;--y:-78px"
+        id="vayu-chat-nav"
+        aria-label="Open VAYU Assistant"
+        tabindex="-1">
 
-            <svg width="22" height="22" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-        </button>
+    <svg width="22" height="22" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a8 8 0 0 0-8 8v4a2 2 0 0 0 2 2h2v-6H6"/>
+        <path d="M12 3a8 8 0 0 1 8 8v4a2 2 0 0 1-2 2h-2v-6h2"/>
+        <path d="M9 20h6"/>
+        <path d="M12 17v3"/>
+    </svg>
+</button>
+
 
         <!-- PROFILE -->
         <button class="item dock-btn"
@@ -677,9 +714,7 @@
 
 </section>
 <!-- VAYU AI CHATBOT -->
-<button id="vayu-chat-toggle" class="vayu-chat-toggle" aria-label="Open VAYU assistant">
-    <span>✦</span>
-</button>
+
 
 <div class="vayu-chat" id="vayu-chat">
     <div class="vayu-chat-header">

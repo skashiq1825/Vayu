@@ -46,11 +46,220 @@ function applyAQITheme(aqi) {
 function formatValue(value) {
     return value != null ? Number(value).toFixed(1) : "--";
 }
+// ==========================================
+// VAYU — LIVE PERSONALIZED ADVICE ENGINE
+// Uses US AQI scale from Open-Meteo
+// ==========================================
+
+function renderAdvice(aqi) {
+
+    const cards = {
+        outdoor: {
+            title: document.getElementById("advice-outdoor-title"),
+            text: document.getElementById("advice-outdoor-text"),
+            status: document.getElementById("advice-outdoor-status")
+        },
+
+        protection: {
+            title: document.getElementById("advice-protection-title"),
+            text: document.getElementById("advice-protection-text"),
+            status: document.getElementById("advice-protection-status")
+        },
+
+        sensitive: {
+            title: document.getElementById("advice-sensitive-title"),
+            text: document.getElementById("advice-sensitive-text"),
+            status: document.getElementById("advice-sensitive-status")
+        }
+    };
+
+    // Handle unavailable data
+    if (aqi == null || !Number.isFinite(Number(aqi))) {
+
+        Object.values(cards).forEach(card => {
+            card.text.textContent = "Live air quality data is currently unavailable.";
+            card.status.textContent = "UNAVAILABLE";
+            card.status.dataset.level = "waiting";
+        });
+
+        return;
+    }
+
+    aqi = Number(aqi);
+
+    let advice;
+
+    if (aqi <= 50) {
+
+        advice = {
+            outdoor: {
+                title: "Outdoor Activity",
+                text: "Air quality is good. Enjoy your usual outdoor activities and exercise.",
+                status: "GOOD",
+                level: "good"
+            },
+
+            protection: {
+                title: "Protection Advice",
+                text: "No special precautions are generally needed. Continue your normal outdoor routine.",
+                status: "LOW RISK",
+                level: "good"
+            },
+
+            sensitive: {
+                title: "Sensitive Groups",
+                text: "Air quality is satisfactory. Children, elderly and sensitive individuals can follow normal routines.",
+                status: "LOW RISK",
+                level: "good"
+            }
+        };
+
+    } else if (aqi <= 100) {
+
+        advice = {
+            outdoor: {
+                title: "Outdoor Activity",
+                text: "Most people can enjoy outdoor activities. Unusually sensitive individuals should consider reducing prolonged exertion.",
+                status: "MODERATE",
+                level: "moderate"
+            },
+
+            protection: {
+                title: "Protection Advice",
+                text: "Avoid spending too much time near busy roads and heavy traffic if you are sensitive to pollution.",
+                status: "TAKE CARE",
+                level: "moderate"
+            },
+
+            sensitive: {
+                title: "Sensitive Groups",
+                text: "Unusually sensitive individuals should monitor symptoms and reduce outdoor activity if discomfort occurs.",
+                status: "CAUTION",
+                level: "moderate"
+            }
+        };
+
+    } else if (aqi <= 150) {
+
+        advice = {
+            outdoor: {
+                title: "Outdoor Activity",
+                text: "Sensitive individuals should reduce prolonged or heavy outdoor exertion. Others can generally continue activities while monitoring symptoms.",
+                status: "SENSITIVE CAUTION",
+                level: "caution"
+            },
+
+            protection: {
+                title: "Protection Advice",
+                text: "Limit exposure near traffic and polluted areas. If sensitive, consider a well-fitting particulate respirator when exposure cannot be avoided.",
+                status: "TAKE PRECAUTIONS",
+                level: "caution"
+            },
+
+            sensitive: {
+                title: "Sensitive Groups",
+                text: "Children, elderly and people with respiratory or heart conditions should reduce prolonged outdoor exertion.",
+                status: "HIGH CAUTION",
+                level: "caution"
+            }
+        };
+
+    } else if (aqi <= 200) {
+
+        advice = {
+            outdoor: {
+                title: "Outdoor Activity",
+                text: "Everyone should reduce prolonged or heavy outdoor exertion. Consider moving exercise indoors.",
+                status: "UNHEALTHY",
+                level: "unhealthy"
+            },
+
+            protection: {
+                title: "Protection Advice",
+                text: "Limit outdoor exposure. If going outside is necessary, consider a well-fitting N95 or equivalent particulate respirator.",
+                status: "HIGH RISK",
+                level: "unhealthy"
+            },
+
+            sensitive: {
+                title: "Sensitive Groups",
+                text: "Sensitive individuals should avoid prolonged outdoor exertion and follow local health guidance.",
+                status: "AVOID EXPOSURE",
+                level: "unhealthy"
+            }
+        };
+
+    } else if (aqi <= 300) {
+
+        advice = {
+            outdoor: {
+                title: "Outdoor Activity",
+                text: "Avoid outdoor physical activity. Move exercise indoors and reduce unnecessary outdoor exposure.",
+                status: "VERY UNHEALTHY",
+                level: "very-unhealthy"
+            },
+
+            protection: {
+                title: "Protection Advice",
+                text: "Stay indoors where possible. Keep windows closed when outdoor pollution is high and use effective indoor filtration if available.",
+                status: "STAY PROTECTED",
+                level: "very-unhealthy"
+            },
+
+            sensitive: {
+                title: "Sensitive Groups",
+                text: "Children, elderly and people with existing health conditions should avoid outdoor exposure.",
+                status: "AVOID OUTDOORS",
+                level: "very-unhealthy"
+            }
+        };
+
+    } else {
+
+        advice = {
+            outdoor: {
+                title: "Outdoor Activity",
+                text: "Avoid all outdoor physical activity. Remain indoors and follow local public health advisories.",
+                status: "HAZARDOUS",
+                level: "hazardous"
+            },
+
+            protection: {
+                title: "Protection Advice",
+                text: "Stay indoors with windows and doors closed. Use indoor air filtration if available and follow official guidance.",
+                status: "MAXIMUM CAUTION",
+                level: "hazardous"
+            },
+
+            sensitive: {
+                title: "Sensitive Groups",
+                text: "Everyone should avoid outdoor exposure. Sensitive individuals should take extra precautions and follow health advice.",
+                status: "VERY HIGH RISK",
+                level: "hazardous"
+            }
+        };
+    }
+
+    // Update all three cards
+    Object.keys(advice).forEach(key => {
+
+        const item = advice[key];
+        const card = cards[key];
+
+        card.title.textContent = item.title;
+        card.text.textContent = item.text;
+        card.status.textContent = item.status;
+        card.status.dataset.level = item.level;
+
+    });
+}
 
 function renderAirQuality(airQuality, locationName) {
 
   const current = airQuality.current;
-const aqi = Number(current.us_aqi);
+const aqi = current.us_aqi == null
+    ? NaN
+    : Number(current.us_aqi);
 
 // Apply full dashboard AQI theme
 if (Number.isFinite(aqi)) {
@@ -99,7 +308,7 @@ if (Number.isFinite(aqi)) {
     if (current.us_aqi != null) {
         setGaugeProgress((Number(current.us_aqi) / 300) * 100);
     }
-
+renderAdvice(current.us_aqi);
     renderSmartWindow(airQuality);
 }
 
@@ -552,10 +761,11 @@ const closeSmartMapBtn = document.getElementById("close-smart-map");
     const svg = `
       <svg class="arcsvg" viewBox="0 0 340 120" width="340" height="120" aria-hidden="true">
         <defs>
-          <linearGradient id="dA" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#D5E3E8"/>
-            <stop offset="1" stop-color="#E4E3BC"/>
-          </linearGradient>
+         <linearGradient id="dA" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity=".38"/>
+  <stop offset=".5" stop-color="#FFFFFF" stop-opacity=".42"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity=".25"/>
+</linearGradient>
 
           <linearGradient id="dG" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#F7F5F1" stop-opacity=".88"/>

@@ -1,4 +1,4 @@
-const chatToggle = document.getElementById("vayu-chat-toggle");
+const chatToggle = document.getElementById("vayu-chat-nav");
 const chatBox = document.getElementById("vayu-chat");
 const chatClose = document.getElementById("vayu-chat-close");
 const chatForm = document.getElementById("vayu-chat-form");
